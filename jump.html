@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Diamond Star - by Luan & Mabel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Title */
+        .title-section {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .title-section h1 {
+            font-size: 2.5em;
+            color: #ffd93d;
+        }
+
+        .title-section p {
+            font-size: 1.2em;
+            margin-top: 10px;
+            color: #a8d8ea;
+        }
+
+        /* Character select */
+        .char-select {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .char-select h2 {
+            font-size: 1.8em;
+            color: #ffd93d;
+            margin-bottom: 20px;
+        }
+
+        .char-options {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .char-option {
+            background: #1f2b4d;
+            border: 3px solid #2a3a6a;
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            text-align: center;
+            width: 160px;
+        }
+
+        .char-option:active {
+            transform: scale(0.95);
+        }
+
+        .char-option img {
+            width: 80px;
+            height: 80px;
+            image-rendering: pixelated;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        .char-option .char-name {
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .char-option.ron-opt {
+            border-color: #4d96ff;
+        }
+
+        .char-option.mary-opt {
+            border-color: #ff69b4;
+        }
+
+        /* Jump Game */
+        .jump-section {
+            display: none;
+            text-align: center;
+        }
+
+        .jump-section.visible {
+            display: block;
+        }
+
+        .jump-canvas-wrap {
+            position: relative;
+            margin: 10px auto;
+            display: inline-block;
+        }
+
+        .jump-canvas-wrap canvas {
+            border-radius: 10px;
+            border: 2px solid #2a3a6a;
+            display: block;
+        }
+
+        .jump-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            background: #1f2b4d;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 1em;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .jump-mobile-controls {
+            display: none;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .jump-mobile-controls button {
+            width: 80px;
+            height: 50px;
+            font-size: 1.3em;
+            border: 2px solid #2a3a6a;
+            background: #1f2b4d;
+            color: white;
+            border-radius: 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        @media (pointer: coarse) {
+            .jump-mobile-controls {
+                display: block;
+            }
+        }
+
+        .jump-message {
+            display: none;
+            background: #1f2b4d;
+            border: 2px solid #ffd93d;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1.3em;
+        }
+
+        .jump-message.visible {
+            display: block;
+        }
+
+        .play-again-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            background: #4d96ff;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .play-again-btn:active {
+            transform: scale(0.95);
+        }
+
+        .music-btn {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid #ffd93d;
+            background: #1f2b4d;
+            color: #ffd93d;
+            font-size: 1.4em;
+            cursor: pointer;
+            z-index: 100;
+            display: none;
+        }
+
+        .music-btn.visible {
+            display: block;
+        }
+
+        .music-btn:active {
+            background: #ffd93d;
+            color: #1a1a2e;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop preload="auto" src="Music /white_records-background-music-for-mobile-casual-video-game-short-8-bit-music-164703.mp3"></audio>
+    <button class="music-btn" id="musicBtn" title="Toggle Music">🔇</button>
+    <div class="container">
+        <!-- Title -->
+        <div class="title-section">
+            <h1>🌋 The Diamond Star</h1>
+            <p id="subtitle">Pick your hero!</p>
+        </div>
+
+        <!-- CHARACTER SELECT -->
+        <div class="char-select" id="charSelect">
+            <h2>Choose Your Hero!</h2>
+            <div class="char-options">
+                <div class="char-option ron-opt" id="pickRon">
+                    <img src="CHARACTERS/RON.png" alt="RON">
+                    <div class="char-name">RON</div>
+                </div>
+                <div class="char-option mary-opt" id="pickMary">
+                    <img src="CHARACTERS/MARY.png" alt="MARY">
+                    <div class="char-name">MARY</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- THE JUMP GAME -->
+        <div class="jump-section" id="jumpSection">
+            <div class="jump-hud">
+                <span>🌋 Level: <strong id="jumpLevelNum">1</strong></span>
+                <span>💎 <strong id="jumpDiamonds">0</strong></span>
+                <span id="jumpLivesDisplay">❤️❤️❤️</span>
+                <span>🏁 <strong id="jumpCheckpointText"></strong></span>
+            </div>
+            <div class="jump-canvas-wrap">
+                <canvas id="jumpCanvas" width="600" height="350"></canvas>
+            </div>
+            <div class="jump-mobile-controls">
+                <button id="jumpBtnLeft">⬅️</button>
+                <button id="jumpBtnUp">⬆️ JUMP</button>
+                <button id="jumpBtnRight">➡️</button>
+            </div>
+            <div class="jump-message" id="jumpMessage">
+                <div id="jumpMsgContent"></div>
+            </div>
+            <button class="play-again-btn" id="playAgainBtn">Play Again!</button>
+        </div>
+
+        <div class="footer">Made by Luan & Mabel | The Diamond Star</div>
+    </div>
+
+    <script>
+        // ===== JUMP GAME ENGINE =====
+        const jumpCanvas = document.getElementById('jumpCanvas');
+        const jctx = jumpCanvas.getContext('2d');
+        const JW = jumpCanvas.width;
+        const JH = jumpCanvas.height;
+
+        let jumpActive = false;
+        let jumpCharImg = null;
+        let jumpCharName = '';
+        let jumpLives = 3;
+        let jumpDiamonds = 0;
+        let jumpLevel = 0;
+        let jumpAnimFrame = null;
+        let jumpCheckpointX = 0;
+        let jumpCheckpointY = 0;
+        let fireballs = [];
+        let fireballTimer = 0;
+
+        // Player state
+        const jp = { x: 50, y: 200, w: 30, h: 30, vx: 0, vy: 0, onGround: false };
+        const GRAVITY = 0.6;
+        const JUMP_FORCE = -12;
+        const MOVE_SPEED = 2.5;
+        let keysDown = {};
+
+        // Camera
+        let camX = 0;
+
+        // Level data
+        const jumpLevels = [
+            {
+                name: 'The Burning Fields',
+                platforms: [
+                    { x: 0, y: 300, w: 200 }, { x: 250, y: 280, w: 120 }, { x: 420, y: 260, w: 150 },
+                    { x: 620, y: 280, w: 100 }, { x: 780, y: 250, w: 130 },
+                    { x: 960, y: 270, w: 120 }, { x: 1130, y: 240, w: 150 },
+                    { x: 1330, y: 260, w: 100 }, { x: 1480, y: 230, w: 150 },
+                    { x: 1680, y: 250, w: 200 },
+                ],
+                diamonds: [
+                    { x: 300, y: 240 }, { x: 480, y: 220 }, { x: 820, y: 210 },
+                    { x: 1000, y: 230 }, { x: 1200, y: 200 }, { x: 1550, y: 190 },
+                ],
+                checkpoints: [{ x: 800, y: 210 }, { x: 1500, y: 190 }],
+                lavaGaps: [
+                    { x: 200, w: 50 }, { x: 370, w: 50 }, { x: 570, w: 50 },
+                    { x: 720, w: 60 }, { x: 910, w: 50 }, { x: 1080, w: 50 },
+                    { x: 1280, w: 50 }, { x: 1430, w: 50 }, { x: 1630, w: 50 },
+                ],
+                goalX: 1830,
+            },
+            {
+                name: 'The Lava Caves',
+                platforms: [
+                    { x: 0, y: 300, w: 150 }, { x: 220, y: 270, w: 100 }, { x: 380, y: 240, w: 80 },
+                    { x: 520, y: 260, w: 100 }, { x: 680, y: 220, w: 90 },
+                    { x: 830, y: 250, w: 110 }, { x: 1000, y: 210, w: 80 },
+                    { x: 1150, y: 240, w: 100 }, { x: 1310, y: 200, w: 90 },
+                    { x: 1460, y: 230, w: 120 }, { x: 1640, y: 200, w: 80 },
+                    { x: 1780, y: 250, w: 200 },
+                ],
+                diamonds: [
+                    { x: 260, y: 230 }, { x: 410, y: 200 }, { x: 560, y: 220 },
+                    { x: 720, y: 180 }, { x: 870, y: 210 }, { x: 1040, y: 170 },
+                    { x: 1190, y: 200 }, { x: 1350, y: 160 },
+                ],
+                checkpoints: [{ x: 550, y: 220 }, { x: 1170, y: 200 }],
+                lavaGaps: [
+                    { x: 150, w: 70 }, { x: 320, w: 60 }, { x: 460, w: 60 },
+                    { x: 620, w: 60 }, { x: 770, w: 60 }, { x: 940, w: 60 },
+                    { x: 1080, w: 70 }, { x: 1250, w: 60 }, { x: 1400, w: 60 },
+                    { x: 1580, w: 60 },
+                ],
+                goalX: 1930,
+            },
+            {
+                name: 'The Crumbling Bridge',
+                platforms: [
+                    { x: 0, y: 300, w: 130 }, { x: 200, y: 260, w: 70 }, { x: 330, y: 230, w: 70 },
+                    { x: 460, y: 250, w: 80 }, { x: 600, y: 210, w: 70 },
+                    { x: 730, y: 240, w: 90 }, { x: 880, y: 200, w: 70 },
+                    { x: 1010, y: 230, w: 80 }, { x: 1150, y: 190, w: 70 },
+                    { x: 1280, y: 220, w: 90 }, { x: 1430, y: 180, w: 70 },
+                    { x: 1560, y: 210, w: 80 }, { x: 1700, y: 240, w: 100 },
+                    { x: 1860, y: 200, w: 80 }, { x: 2000, y: 250, w: 200 },
+                ],
+                diamonds: [
+                    { x: 225, y: 220 }, { x: 355, y: 190 }, { x: 490, y: 210 },
+                    { x: 630, y: 170 }, { x: 760, y: 200 }, { x: 910, y: 160 },
+                    { x: 1040, y: 190 }, { x: 1180, y: 150 }, { x: 1310, y: 180 },
+                    { x: 1460, y: 140 },
+                ],
+                checkpoints: [{ x: 750, y: 200 }, { x: 1290, y: 180 }, { x: 1870, y: 160 }],
+                lavaGaps: [
+                    { x: 130, w: 70 }, { x: 270, w: 60 }, { x: 400, w: 60 },
+                    { x: 540, w: 60 }, { x: 670, w: 60 }, { x: 820, w: 60 },
+                    { x: 950, w: 60 }, { x: 1090, w: 60 }, { x: 1220, w: 60 },
+                    { x: 1370, w: 60 }, { x: 1500, w: 60 }, { x: 1640, w: 60 },
+                    { x: 1800, w: 60 }, { x: 1940, w: 60 },
+                ],
+                goalX: 2150,
+            },
+            {
+                name: 'The Sun Temple',
+                platforms: [
+                    { x: 0, y: 300, w: 120 }, { x: 190, y: 250, w: 60 }, { x: 310, y: 210, w: 60 },
+                    { x: 430, y: 250, w: 70 }, { x: 560, y: 200, w: 60 },
+                    { x: 680, y: 170, w: 60 }, { x: 800, y: 220, w: 80 },
+                    { x: 940, y: 180, w: 60 }, { x: 1060, y: 150, w: 60 },
+                    { x: 1180, y: 200, w: 70 }, { x: 1310, y: 160, w: 60 },
+                    { x: 1430, y: 210, w: 80 }, { x: 1570, y: 170, w: 60 },
+                    { x: 1690, y: 140, w: 60 }, { x: 1810, y: 190, w: 80 },
+                    { x: 1950, y: 250, w: 200 },
+                ],
+                diamonds: [
+                    { x: 210, y: 210 }, { x: 330, y: 170 }, { x: 460, y: 210 },
+                    { x: 580, y: 160 }, { x: 700, y: 130 }, { x: 840, y: 180 },
+                    { x: 960, y: 140 }, { x: 1080, y: 110 }, { x: 1200, y: 160 },
+                    { x: 1330, y: 120 }, { x: 1470, y: 170 }, { x: 1590, y: 130 },
+                ],
+                checkpoints: [{ x: 820, y: 180 }, { x: 1450, y: 170 }],
+                lavaGaps: [
+                    { x: 120, w: 70 }, { x: 250, w: 60 }, { x: 370, w: 60 },
+                    { x: 500, w: 60 }, { x: 620, w: 60 }, { x: 740, w: 60 },
+                    { x: 880, w: 60 }, { x: 1000, w: 60 }, { x: 1120, w: 60 },
+                    { x: 1250, w: 60 }, { x: 1370, w: 60 }, { x: 1510, w: 60 },
+                    { x: 1630, w: 60 }, { x: 1750, w: 60 },
+                ],
+                goalX: 2100,
+                isFinal: true,
+            },
+        ];
+
+        // Current level runtime state
+        let currentJumpLevel = null;
+        let levelDiamonds = [];
+        let levelCheckpoints = [];
+
+        // Find the platform Y at a given X position
+        function findPlatformY(x, platforms) {
+            for (const p of platforms) {
+                if (x >= p.x && x <= p.x + p.w) return p.y;
+            }
+            let best = null, bestDist = Infinity;
+            for (const p of platforms) {
+                const cx = p.x + p.w / 2;
+                const dist = Math.abs(x - cx);
+                if (dist < bestDist) { bestDist = dist; best = p; }
+            }
+            return best ? best.y : 250;
+        }
+
+        function loadJumpLevel(idx) {
+            jumpLevel = idx;
+            const lvl = jumpLevels[idx];
+            currentJumpLevel = lvl;
+            levelDiamonds = lvl.diamonds.map(d => ({ ...d, collected: false }));
+            levelCheckpoints = lvl.checkpoints.map((c, i) => {
+                const platY = findPlatformY(c.x, lvl.platforms);
+                return { x: c.x, y: platY, activated: false, id: i };
+            });
+
+            jp.x = jumpCheckpointX || 50;
+            jp.y = jumpCheckpointY || (lvl.platforms[0].y - jp.h);
+            jp.vx = 0;
+            jp.vy = 0;
+            jp.onGround = false;
+            camX = Math.max(0, jp.x - JW / 3);
+
+            fireballs = [];
+            fireballTimer = 0;
+            document.getElementById('jumpLevelNum').textContent = idx + 1;
+            document.getElementById('jumpCheckpointText').textContent = '';
+            document.getElementById('subtitle').textContent =
+                'Level ' + (idx + 1) + ': ' + lvl.name + (lvl.isFinal ? ' — Find the Diamond Star!' : '');
+        }
+
+        // Game loop
+        function jumpGameLoop() {
+            if (!jumpActive) return;
+            updateJump();
+            drawJump();
+            jumpAnimFrame = requestAnimationFrame(jumpGameLoop);
+        }
+
+        function updateJump() {
+            // Movement
+            if (keysDown['ArrowLeft'] || keysDown['a']) jp.vx = -MOVE_SPEED;
+            else if (keysDown['ArrowRight'] || keysDown['d']) jp.vx = MOVE_SPEED;
+            else jp.vx = 0;
+
+            // Gravity
+            jp.vy += GRAVITY;
+            jp.x += jp.vx;
+            jp.y += jp.vy;
+
+            // Platform collisions
+            jp.onGround = false;
+            for (const plat of currentJumpLevel.platforms) {
+                if (jp.x + jp.w > plat.x && jp.x < plat.x + plat.w) {
+                    if (jp.vy >= 0 && jp.y + jp.h >= plat.y && jp.y + jp.h <= plat.y + 20) {
+                        jp.y = plat.y - jp.h;
+                        jp.vy = 0;
+                        jp.onGround = true;
+                    } else if (jp.vy < 0 && jp.y <= plat.y + 15 && jp.y >= plat.y) {
+                        jp.y = plat.y + 16;
+                        jp.vy = 1;
+                    }
+                }
+            }
+
+            // Collect diamonds
+            for (const d of levelDiamonds) {
+                if (!d.collected && Math.abs(jp.x + jp.w/2 - d.x) < 20 && Math.abs(jp.y + jp.h/2 - d.y) < 20) {
+                    d.collected = true;
+                    jumpDiamonds++;
+                    document.getElementById('jumpDiamonds').textContent = jumpDiamonds;
+                }
+            }
+
+            // Checkpoints
+            for (const cp of levelCheckpoints) {
+                if (!cp.activated && Math.abs(jp.x + jp.w/2 - cp.x) < 25 && Math.abs(jp.y + jp.h/2 - cp.y) < 25) {
+                    cp.activated = true;
+                    jumpCheckpointX = cp.x;
+                    jumpCheckpointY = cp.y - jp.h;
+                    document.getElementById('jumpCheckpointText').textContent = 'Checkpoint!';
+                    setTimeout(() => {
+                        if (jumpActive) document.getElementById('jumpCheckpointText').textContent = '';
+                    }, 2000);
+                }
+            }
+
+            // Fall into lava
+            let inLava = jp.y > JH;
+            if (!inLava) {
+                for (const gap of currentJumpLevel.lavaGaps) {
+                    if (jp.x + jp.w > gap.x && jp.x < gap.x + gap.w && jp.y + jp.h > JH - 40) {
+                        inLava = true;
+                        break;
+                    }
+                }
+            }
+
+            if (inLava) {
+                jumpLives--;
+                document.getElementById('jumpLivesDisplay').textContent = '\u2764\uFE0F'.repeat(Math.max(0, jumpLives));
+                if (jumpLives <= 0) {
+                    jumpActive = false;
+                    cancelAnimationFrame(jumpAnimFrame);
+                    showJumpMessage('GAME OVER!', 'The lava got you! Try again!', true);
+                    return;
+                }
+                jp.x = jumpCheckpointX || 50;
+                jp.y = jumpCheckpointY || (currentJumpLevel.platforms[0].y - jp.h);
+                jp.vx = 0;
+                jp.vy = 0;
+                camX = Math.max(0, jp.x - JW / 3);
+            }
+
+            // Fireballs
+            fireballTimer++;
+            const spawnRate = Math.max(20, 60 - jumpLevel * 10);
+            if (fireballTimer >= spawnRate) {
+                fireballTimer = 0;
+                fireballs.push({
+                    x: camX + Math.random() * JW,
+                    y: -20,
+                    vy: 1.5 + Math.random() * 1.5 + jumpLevel * 0.3,
+                    size: 6 + Math.random() * 6,
+                });
+            }
+            for (let i = fireballs.length - 1; i >= 0; i--) {
+                fireballs[i].y += fireballs[i].vy;
+                if (fireballs[i].y > JH + 20) {
+                    fireballs.splice(i, 1);
+                    continue;
+                }
+                const fb = fireballs[i];
+                const dx = (jp.x + jp.w/2) - fb.x;
+                const dy = (jp.y + jp.h/2) - fb.y;
+                if (Math.abs(dx) < fb.size + 8 && Math.abs(dy) < fb.size + 8) {
+                    fireballs.splice(i, 1);
+                    jumpLives--;
+                    document.getElementById('jumpLivesDisplay').textContent = '\u2764\uFE0F'.repeat(Math.max(0, jumpLives));
+                    if (jumpLives <= 0) {
+                        jumpActive = false;
+                        cancelAnimationFrame(jumpAnimFrame);
+                        showJumpMessage('GAME OVER!', 'A fireball got you! Try again!', true);
+                        return;
+                    }
+                    jp.x = jumpCheckpointX || 50;
+                    jp.y = jumpCheckpointY || (currentJumpLevel.platforms[0].y - jp.h);
+                    jp.vx = 0;
+                    jp.vy = 0;
+                    camX = Math.max(0, jp.x - JW / 3);
+                    fireballs = [];
+                }
+            }
+
+            if (jp.x < 0) jp.x = 0;
+
+            // Check goal
+            if (jp.x >= currentJumpLevel.goalX) {
+                jumpActive = false;
+                cancelAnimationFrame(jumpAnimFrame);
+
+                if (currentJumpLevel.isFinal) {
+                    showJumpMessage('YOU SAVED THE SUN!',
+                        'The Diamond Star shines bright! You collected ' + jumpDiamonds + ' diamonds! You are a LEGEND, ' + jumpCharName + '!', true);
+                } else {
+                    showJumpMessage('LEVEL ' + (jumpLevel + 1) + ' COMPLETE!',
+                        'Get ready for: ' + jumpLevels[jumpLevel + 1].name, false);
+                }
+            }
+
+            // Smooth camera
+            const targetCam = jp.x - JW / 3;
+            camX += (targetCam - camX) * 0.1;
+            if (camX < 0) camX = 0;
+        }
+
+        function drawJump() {
+            // Sky gradient
+            const grad = jctx.createLinearGradient(0, 0, 0, JH);
+            if (jumpLevel === 0) {
+                grad.addColorStop(0, '#1a0a2e');
+                grad.addColorStop(1, '#3a1a0a');
+            } else if (jumpLevel === 1) {
+                grad.addColorStop(0, '#1a0a1e');
+                grad.addColorStop(1, '#5a1a0a');
+            } else if (jumpLevel === 2) {
+                grad.addColorStop(0, '#0a0a1e');
+                grad.addColorStop(1, '#6a2a0a');
+            } else {
+                grad.addColorStop(0, '#2a1a0a');
+                grad.addColorStop(1, '#8a3a0a');
+            }
+            jctx.fillStyle = grad;
+            jctx.fillRect(0, 0, JW, JH);
+
+            const lvl = currentJumpLevel;
+
+            // Lava at bottom
+            jctx.fillStyle = '#ff4400';
+            jctx.fillRect(0, JH - 30, JW, 30);
+            jctx.fillStyle = '#ff660044';
+            jctx.fillRect(0, JH - 40, JW, 10);
+            // Lava bubbles
+            const t = Date.now() / 300;
+            for (let i = 0; i < 10; i++) {
+                const bx = ((i * 73 + t * 20) % (JW + 20)) - 10;
+                const by = JH - 25 + Math.sin(t + i) * 5;
+                jctx.fillStyle = '#ff8800';
+                jctx.beginPath();
+                jctx.arc(bx, by, 4 + Math.sin(t + i * 2) * 2, 0, Math.PI * 2);
+                jctx.fill();
+            }
+
+            // Fireballs
+            for (const fb of fireballs) {
+                const fx = fb.x - camX;
+                if (fx < -20 || fx > JW + 20) continue;
+                jctx.fillStyle = '#ff440044';
+                jctx.beginPath();
+                jctx.arc(fx, fb.y, fb.size + 6, 0, Math.PI * 2);
+                jctx.fill();
+                jctx.fillStyle = '#ff6600';
+                jctx.beginPath();
+                jctx.arc(fx, fb.y, fb.size, 0, Math.PI * 2);
+                jctx.fill();
+                jctx.fillStyle = '#ffcc00';
+                jctx.beginPath();
+                jctx.arc(fx, fb.y, fb.size * 0.5, 0, Math.PI * 2);
+                jctx.fill();
+                jctx.fillStyle = '#ff440088';
+                jctx.beginPath();
+                jctx.moveTo(fx - fb.size * 0.5, fb.y);
+                jctx.lineTo(fx, fb.y - fb.size * 2.5);
+                jctx.lineTo(fx + fb.size * 0.5, fb.y);
+                jctx.closePath();
+                jctx.fill();
+            }
+
+            // Platforms
+            for (const plat of lvl.platforms) {
+                const px = plat.x - camX;
+                if (px + plat.w < -50 || px > JW + 50) continue;
+                jctx.fillStyle = '#4a3a2a';
+                jctx.fillRect(px, plat.y, plat.w, JH - plat.y - 30);
+                jctx.fillStyle = '#6a5a4a';
+                jctx.fillRect(px, plat.y, plat.w, 8);
+                jctx.fillStyle = '#7a6a5a';
+                jctx.fillRect(px, plat.y, plat.w, 4);
+            }
+
+            // Diamonds
+            for (const d of levelDiamonds) {
+                if (d.collected) continue;
+                const dx = d.x - camX;
+                if (dx < -20 || dx > JW + 20) continue;
+                const bob = Math.sin(Date.now() / 200 + d.x) * 4;
+                jctx.fillStyle = '#00ddff';
+                jctx.beginPath();
+                jctx.moveTo(dx, d.y - 8 + bob);
+                jctx.lineTo(dx + 8, d.y + bob);
+                jctx.lineTo(dx, d.y + 8 + bob);
+                jctx.lineTo(dx - 8, d.y + bob);
+                jctx.closePath();
+                jctx.fill();
+                jctx.fillStyle = '#ffffff88';
+                jctx.beginPath();
+                jctx.arc(dx + 3, d.y - 4 + bob, 2, 0, Math.PI * 2);
+                jctx.fill();
+            }
+
+            // Checkpoints (flags)
+            for (const cp of levelCheckpoints) {
+                const cx = cp.x - camX;
+                if (cx < -20 || cx > JW + 20) continue;
+                jctx.fillStyle = '#aaa';
+                jctx.fillRect(cx - 2, cp.y - 30, 4, 40);
+                jctx.fillStyle = cp.activated ? '#6bcb77' : '#ff6b6b';
+                jctx.beginPath();
+                jctx.moveTo(cx + 2, cp.y - 30);
+                jctx.lineTo(cx + 22, cp.y - 22);
+                jctx.lineTo(cx + 2, cp.y - 14);
+                jctx.closePath();
+                jctx.fill();
+            }
+
+            // Goal
+            const gx = lvl.goalX - camX;
+            if (gx < JW + 100) {
+                if (lvl.isFinal) {
+                    const pulse = Math.sin(Date.now() / 200) * 8;
+                    jctx.fillStyle = '#ffd93d';
+                    jctx.beginPath();
+                    const starX = gx;
+                    const starY = 180;
+                    for (let i = 0; i < 5; i++) {
+                        const angle = (i * 4 * Math.PI / 5) - Math.PI / 2;
+                        const method = i === 0 ? 'moveTo' : 'lineTo';
+                        jctx[method](starX + Math.cos(angle) * (20 + pulse), starY + Math.sin(angle) * (20 + pulse));
+                        const innerAngle = angle + Math.PI / 5;
+                        jctx.lineTo(starX + Math.cos(innerAngle) * (10 + pulse/2), starY + Math.sin(innerAngle) * (10 + pulse/2));
+                    }
+                    jctx.closePath();
+                    jctx.fill();
+                    jctx.shadowColor = '#ffd93d';
+                    jctx.shadowBlur = 20 + pulse;
+                    jctx.fill();
+                    jctx.shadowBlur = 0;
+                    jctx.fillStyle = '#ffd93d';
+                    jctx.font = 'bold 12px sans-serif';
+                    jctx.textAlign = 'center';
+                    jctx.fillText('DIAMOND STAR', starX, starY + 40);
+                } else {
+                    const pulse = Math.sin(Date.now() / 300) * 5;
+                    jctx.strokeStyle = '#4d96ff';
+                    jctx.lineWidth = 3;
+                    jctx.beginPath();
+                    jctx.arc(gx, 230, 20 + pulse, 0, Math.PI * 2);
+                    jctx.stroke();
+                    jctx.strokeStyle = '#88bbff';
+                    jctx.beginPath();
+                    jctx.arc(gx, 230, 12 + pulse/2, 0, Math.PI * 2);
+                    jctx.stroke();
+                }
+            }
+
+            // Player
+            const playerScreenX = jp.x - camX;
+            if (jumpCharImg && jumpCharImg.complete) {
+                jctx.drawImage(jumpCharImg, playerScreenX, jp.y, jp.w, jp.h);
+            } else {
+                jctx.fillStyle = '#ffd93d';
+                jctx.fillRect(playerScreenX, jp.y, jp.w, jp.h);
+            }
+        }
+
+        function showJumpMessage(title, text, isFinal) {
+            const msgDiv = document.getElementById('jumpMessage');
+            let html = '<div style="font-size:1.4em;margin-bottom:10px;">' + title + '</div>';
+            html += '<div>' + text + '</div>';
+            if (!isFinal) {
+                html += '<br><button onclick="nextJumpLevel()" style="padding:10px 25px;border:none;border-radius:10px;background:#4d96ff;color:white;font-size:1.1em;font-weight:bold;cursor:pointer;">Next Level!</button>';
+            }
+            document.getElementById('jumpMsgContent').innerHTML = html;
+            msgDiv.classList.add('visible');
+        }
+
+        function nextJumpLevel() {
+            document.getElementById('jumpMessage').classList.remove('visible');
+            jumpCheckpointX = 0;
+            jumpCheckpointY = 0;
+            loadJumpLevel(jumpLevel + 1);
+            jumpActive = true;
+            jumpGameLoop();
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!jumpActive) return;
+            keysDown[e.key] = true;
+            if ((e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') && jp.onGround) {
+                jp.vy = JUMP_FORCE;
+                jp.onGround = false;
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault();
+        });
+        document.addEventListener('keyup', (e) => {
+            keysDown[e.key] = false;
+        });
+
+        // Mobile controls
+        document.getElementById('jumpBtnLeft').addEventListener('mousedown', () => { keysDown['ArrowLeft'] = true; });
+        document.getElementById('jumpBtnLeft').addEventListener('mouseup', () => { keysDown['ArrowLeft'] = false; });
+        document.getElementById('jumpBtnLeft').addEventListener('touchstart', (e) => { e.preventDefault(); keysDown['ArrowLeft'] = true; });
+        document.getElementById('jumpBtnLeft').addEventListener('touchend', () => { keysDown['ArrowLeft'] = false; });
+
+        document.getElementById('jumpBtnRight').addEventListener('mousedown', () => { keysDown['ArrowRight'] = true; });
+        document.getElementById('jumpBtnRight').addEventListener('mouseup', () => { keysDown['ArrowRight'] = false; });
+        document.getElementById('jumpBtnRight').addEventListener('touchstart', (e) => { e.preventDefault(); keysDown['ArrowRight'] = true; });
+        document.getElementById('jumpBtnRight').addEventListener('touchend', () => { keysDown['ArrowRight'] = false; });
+
+        document.getElementById('jumpBtnUp').addEventListener('mousedown', () => {
+            if (jp.onGround) { jp.vy = JUMP_FORCE; jp.onGround = false; }
+        });
+        document.getElementById('jumpBtnUp').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (jp.onGround) { jp.vy = JUMP_FORCE; jp.onGround = false; }
+        });
+
+        // ===== CHARACTER SELECT =====
+        function startJumpWithChar(charName, imgSrc) {
+            jumpCharName = charName;
+            jumpCharImg = new Image();
+            jumpCharImg.src = imgSrc;
+            document.getElementById('charSelect').style.display = 'none';
+
+            jumpDiamonds = 0;
+            jumpLives = 3;
+            jumpCheckpointX = 0;
+            jumpCheckpointY = 0;
+            document.getElementById('jumpDiamonds').textContent = '0';
+            document.getElementById('jumpLivesDisplay').textContent = '\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F';
+            document.getElementById('jumpMessage').classList.remove('visible');
+
+            document.getElementById('jumpSection').classList.add('visible');
+
+            showJumpMessage(
+                'THE SUN IS DYING!',
+                'The Earth is in danger! ' + charName + ' must jump across the lava and collect the Diamond Star to save the sun!<br><br>Use \u2B05\uFE0F \u27A1\uFE0F to move and \u2B06\uFE0F to jump!',
+                false
+            );
+            const btn = document.querySelector('#jumpMsgContent button');
+            btn.textContent = 'START MISSION!';
+            btn.onclick = () => {
+                document.getElementById('jumpMessage').classList.remove('visible');
+                loadJumpLevel(0);
+                jumpActive = true;
+                jumpGameLoop();
+                startMusic();
+            };
+
+            document.getElementById('jumpSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('pickRon').addEventListener('click', () => {
+            startJumpWithChar('RON', 'CHARACTERS/RON.png');
+        });
+        document.getElementById('pickMary').addEventListener('click', () => {
+            startJumpWithChar('MARY', 'CHARACTERS/MARY.png');
+        });
+
+        // Play Again button
+        document.getElementById('playAgainBtn').addEventListener('click', () => {
+            jumpActive = false;
+            if (jumpAnimFrame) cancelAnimationFrame(jumpAnimFrame);
+            keysDown = {};
+            stopMusic();
+            document.getElementById('jumpSection').classList.remove('visible');
+            document.getElementById('jumpMessage').classList.remove('visible');
+            document.getElementById('charSelect').style.display = 'block';
+            document.getElementById('subtitle').textContent = 'Pick your hero!';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ===== MUSIC SYSTEM =====
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let musicPlaying = false;
+
+        function startMusic() {
+            bgMusic.volume = 0.4;
+            bgMusic.play().then(() => {
+                musicPlaying = true;
+                musicBtn.textContent = '\uD83D\uDD0A';
+                musicBtn.classList.add('visible');
+            }).catch(() => {
+                musicBtn.classList.add('visible');
+            });
+        }
+
+        function stopMusic() {
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            musicPlaying = false;
+            musicBtn.textContent = '\uD83D\uDD07';
+            musicBtn.classList.remove('visible');
+        }
+
+        musicBtn.addEventListener('click', () => {
+            if (musicPlaying) {
+                bgMusic.pause();
+                musicPlaying = false;
+                musicBtn.textContent = '\uD83D\uDD07';
+            } else {
+                bgMusic.volume = 0.4;
+                bgMusic.play();
+                musicPlaying = true;
+                musicBtn.textContent = '\uD83D\uDD0A';
+            }
+        });
+    </script>
+</body>
+</html>

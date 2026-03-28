@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luan and Mabel's Game Maker!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Title */
+        .title-section {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .title-section h1 {
+            font-size: 2.5em;
+            color: #ffd93d;
+        }
+
+        .title-section p {
+            font-size: 1.2em;
+            margin-top: 10px;
+            color: #a8d8ea;
+        }
+
+        /* Step cards */
+        .step {
+            background: #1f2b4d;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 2px solid #2a3a6a;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #ee5a24;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .step h2 {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+            color: #ffd93d;
+        }
+
+        .step p {
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        /* Drawing canvas */
+        #drawCanvas {
+            background: white;
+            border-radius: 10px;
+            border: 3px solid #2a3a6a;
+            cursor: crosshair;
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            touch-action: none;
+        }
+
+        .color-picker {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .color-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid #2a3a6a;
+            cursor: pointer;
+        }
+
+        .color-btn.active {
+            border-color: #ffd93d;
+        }
+
+        .brush-size {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .brush-size label {
+            color: #a8d8ea;
+        }
+
+        .brush-size input[type="range"] {
+            width: 120px;
+        }
+
+        .tool-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tool-btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            background: #4d96ff;
+            color: white;
+        }
+
+        .eraser-btn {
+            background: #ff6b6b;
+        }
+
+        /* Text areas */
+        .game-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #2a3a6a;
+            background: #111;
+            color: white;
+            font-size: 1.1em;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .game-textarea::placeholder {
+            color: #666;
+        }
+
+        .game-textarea:focus {
+            outline: none;
+            border-color: #ffd93d;
+        }
+
+        /* Game name input */
+        .game-name-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #2a3a6a;
+            background: #111;
+            color: white;
+            font-size: 1.2em;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .game-name-input::placeholder {
+            color: #666;
+        }
+
+        .game-name-input:focus {
+            outline: none;
+            border-color: #6bcb77;
+        }
+
+        /* Robot friend */
+        .robot-container {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .robot {
+            font-size: 70px;
+            display: inline-block;
+            animation: robotBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes robotBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .robot-speech {
+            background: #1a3a2a;
+            border: 2px solid #6bcb77;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px auto;
+            max-width: 400px;
+            font-size: 1.1em;
+        }
+
+        /* Red button */
+        .red-button-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .red-button {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: #cc0000;
+            border: 5px solid #ff6666;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .red-button:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== MAZE GAME ===== */
+        .game-section {
+            display: none;
+            text-align: center;
+        }
+
+        .game-section.visible {
+            display: block;
+        }
+
+        .game-header {
+            background: #1f2b4d;
+            border: 2px solid #2a3a6a;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .game-header h2 {
+            font-size: 1.8em;
+            color: #ffd93d;
+            margin-bottom: 5px;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 1.2em;
+        }
+
+        .game-stats span {
+            color: #a8d8ea;
+        }
+
+        #mazeCanvas {
+            border: 3px solid #ffd93d;
+            border-radius: 5px;
+            display: block;
+            margin: 0 auto;
+            background: #111;
+        }
+
+        .game-controls-info {
+            margin: 15px 0;
+            color: #a8d8ea;
+            font-size: 1.1em;
+        }
+
+        .mobile-controls {
+            display: none;
+            margin: 15px auto;
+            width: 180px;
+        }
+
+        .mobile-controls-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin: 5px 0;
+        }
+
+        .mobile-btn {
+            width: 55px;
+            height: 55px;
+            border: 2px solid #4d96ff;
+            background: #1f2b4d;
+            color: white;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .mobile-btn:active {
+            background: #4d96ff;
+        }
+
+        .win-message {
+            display: none;
+            background: #1a3a2a;
+            border: 3px solid #6bcb77;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            font-size: 1.3em;
+            color: #6bcb77;
+        }
+
+        .win-message.visible {
+            display: block;
+        }
+
+        .new-game-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            background: #4d96ff;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        /* Mode selection */
+        .mode-select {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .mode-select.visible {
+            display: block;
+        }
+
+        .mode-title {
+            font-size: 1.8em;
+            color: #ffd93d;
+            margin-bottom: 20px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 20px;
+            border: 3px solid #2a3a6a;
+            background: #1f2b4d;
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .mode-btn:active {
+            transform: scale(0.95);
+        }
+
+        .maze-mode-btn {
+            border-color: #4d96ff;
+        }
+
+        .quiz-mode-btn {
+            border-color: #6bcb77;
+        }
+
+        .jump-mode-btn {
+            border-color: #ff6b6b;
+        }
+
+        /* Jump Game */
+        .jump-section {
+            display: none;
+            text-align: center;
+        }
+
+        .jump-section.visible {
+            display: block;
+        }
+
+        .jump-canvas-wrap {
+            position: relative;
+            margin: 10px auto;
+            display: inline-block;
+        }
+
+        .jump-canvas-wrap canvas {
+            border-radius: 10px;
+            border: 2px solid #2a3a6a;
+            display: block;
+        }
+
+        .jump-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            background: #1f2b4d;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 1em;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .jump-story {
+            background: #1f2b4d;
+            border: 2px solid #ffd93d;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: #a8d8ea;
+        }
+
+        .jump-story .story-title {
+            color: #ffd93d;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .jump-story button {
+            margin-top: 15px;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            background: #ff6b6b;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .jump-story button:active {
+            transform: scale(0.95);
+        }
+
+        /* Character select */
+        .char-select {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .char-select.visible {
+            display: block;
+        }
+
+        .char-select h2 {
+            font-size: 1.8em;
+            color: #ffd93d;
+            margin-bottom: 20px;
+        }
+
+        .char-options {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .char-option {
+            background: #1f2b4d;
+            border: 3px solid #2a3a6a;
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            text-align: center;
+            width: 160px;
+        }
+
+        .char-option:active {
+            transform: scale(0.95);
+        }
+
+        .char-option img {
+            width: 80px;
+            height: 80px;
+            image-rendering: pixelated;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        .char-option .char-name {
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .char-option.ron-opt {
+            border-color: #4d96ff;
+        }
+
+        .char-option.mary-opt {
+            border-color: #ff69b4;
+        }
+
+        .jump-mobile-controls {
+            display: none;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .jump-mobile-controls button {
+            width: 80px;
+            height: 50px;
+            font-size: 1.3em;
+            border: 2px solid #2a3a6a;
+            background: #1f2b4d;
+            color: white;
+            border-radius: 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        @media (pointer: coarse) {
+            .jump-mobile-controls {
+                display: block;
+            }
+        }
+
+        .jump-message {
+            display: none;
+            background: #1f2b4d;
+            border: 2px solid #ffd93d;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1.3em;
+        }
+
+        .jump-message.visible {
+            display: block;
+        }
+
+        /* Quiz game */
+        .quiz-section {
+            display: none;
+            text-align: center;
+        }
+
+        .quiz-section.visible {
+            display: block;
+        }
+
+        .quiz-card {
+            background: #1f2b4d;
+            border: 2px solid #2a3a6a;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .quiz-host {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .quiz-host-emoji {
+            font-size: 50px;
+            display: inline-block;
+            animation: hostBob 1.5s ease-in-out infinite;
+        }
+
+        .quiz-host-speech {
+            background: #2a3a6a;
+            border: 2px solid #4d96ff;
+            border-radius: 12px;
+            padding: 5px 10px;
+            font-size: 0.75em;
+            color: #a8d8ea;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .quiz-host-speech.correct-react {
+            border-color: #6bcb77;
+            color: #6bcb77;
+        }
+
+        .quiz-host-speech.wrong-react {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        @keyframes hostBob {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-4px) rotate(3deg); }
+            75% { transform: translateY(-4px) rotate(-3deg); }
+        }
+
+        @keyframes hostCelebrate {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            75% { transform: scale(1.2) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        @keyframes hostSad {
+            0% { transform: scale(1); }
+            30% { transform: scale(0.85); }
+            100% { transform: scale(1); }
+        }
+
+        .quiz-host-emoji.celebrate {
+            animation: hostCelebrate 0.6s ease-in-out;
+        }
+
+        .quiz-host-emoji.sad {
+            animation: hostSad 0.5s ease-in-out;
+        }
+
+        .quiz-type-badge {
+            display: inline-block;
+            background: #4d96ff;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .quiz-type-badge.true-false {
+            background: #6bcb77;
+        }
+
+        .quiz-question {
+            font-size: 1.3em;
+            color: white;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .quiz-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-answer-btn {
+            padding: 12px 20px;
+            border: 2px solid #2a3a6a;
+            border-radius: 10px;
+            background: #111;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .quiz-answer-btn:active {
+            background: #2a3a6a;
+        }
+
+        .quiz-answer-btn.correct {
+            border-color: #6bcb77;
+            background: #1a3a2a;
+            color: #6bcb77;
+        }
+
+        .quiz-answer-btn.wrong {
+            border-color: #ff6b6b;
+            background: #3a1a1a;
+            color: #ff6b6b;
+        }
+
+        .quiz-feedback {
+            display: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .quiz-feedback.visible {
+            display: block;
+        }
+
+        .quiz-feedback.correct {
+            background: #1a3a2a;
+            color: #6bcb77;
+            border: 2px solid #6bcb77;
+        }
+
+        .quiz-feedback.wrong {
+            background: #3a1a1a;
+            color: #ff6b6b;
+            border: 2px solid #ff6b6b;
+        }
+
+        .music-btn {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid #ffd93d;
+            background: #1f2b4d;
+            color: #ffd93d;
+            font-size: 1.4em;
+            cursor: pointer;
+            z-index: 100;
+            display: none;
+        }
+
+        .music-btn.visible {
+            display: block;
+        }
+
+        .music-btn:active {
+            background: #ffd93d;
+            color: #1a1a2e;
+        }
+
+        .skip-btn {
+            margin-top: 12px;
+            padding: 10px 25px;
+            border: 2px solid #ffd93d;
+            border-radius: 10px;
+            background: none;
+            color: #ffd93d;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .skip-btn:active {
+            background: #ffd93d;
+            color: #1a1a2e;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9em;
+        }
+
+        @media (pointer: coarse) {
+            .mobile-controls {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop preload="auto" src="Music /white_records-background-music-for-mobile-casual-video-game-short-8-bit-music-164703.mp3"></audio>
+    <button class="music-btn" id="musicBtn" title="Toggle Music">🔇</button>
+    <div class="container">
+        <!-- Title -->
+        <div class="title-section">
+            <h1>🎮 Luan and Mabel's Game Maker!</h1>
+            <p>Create your very own game in 4 easy steps!</p>
+            <button class="skip-btn" id="skipBtn">⚡ Skip to Game!</button>
+        </div>
+
+        <!-- Step 1: Design a character -->
+        <div class="step" id="step1">
+            <div class="step-number">1</div>
+            <h2>Design Your Character!</h2>
+            <p>Draw your game character below! Pick a colour and start drawing!</p>
+            <div class="color-picker">
+                <button class="color-btn active" style="background: #000000;" data-color="#000000"></button>
+                <button class="color-btn" style="background: #ff0000;" data-color="#ff0000"></button>
+                <button class="color-btn" style="background: #ff8800;" data-color="#ff8800"></button>
+                <button class="color-btn" style="background: #ffd700;" data-color="#ffd700"></button>
+                <button class="color-btn" style="background: #00cc00;" data-color="#00cc00"></button>
+                <button class="color-btn" style="background: #0088ff;" data-color="#0088ff"></button>
+                <button class="color-btn" style="background: #8800ff;" data-color="#8800ff"></button>
+                <button class="color-btn" style="background: #ff69b4;" data-color="#ff69b4"></button>
+                <button class="color-btn" style="background: #ffffff; border-color: #999;" data-color="#ffffff"></button>
+            </div>
+            <div class="brush-size">
+                <label>Brush Size:</label>
+                <input type="range" id="brushSize" min="2" max="30" value="5">
+            </div>
+            <canvas id="drawCanvas" width="500" height="400"></canvas>
+            <div class="tool-buttons">
+                <button class="tool-btn eraser-btn" id="eraserBtn">Eraser</button>
+                <button class="tool-btn" id="clearBtn">Clear All</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Tell what the game is about -->
+        <div class="step" id="step2">
+            <div class="step-number">2</div>
+            <h2>What Is Your Game About?</h2>
+            <p>Tell everyone about your game! What happens in it? What's the story?</p>
+            <textarea class="game-textarea" id="gameDescription" placeholder="My game is about..."></textarea>
+        </div>
+
+        <!-- Step 3: Tell your robot friend the game name -->
+        <div class="step" id="step3">
+            <div class="step-number">3</div>
+            <h2>Tell Your Robot Friend!</h2>
+            <p>Your robot friend wants to know - what is your game called?</p>
+            <div class="robot-container">
+                <div class="robot-speech" id="robotSpeech">
+                    Hi Luan! I'm Robo! What's your game called? Type it below!
+                </div>
+                <div class="robot">🤖</div>
+            </div>
+            <input type="text" class="game-name-input" id="gameName" placeholder="Type your game name here...">
+        </div>
+
+        <!-- Step 4: Press the red button -->
+        <div class="step" id="step4">
+            <div class="step-number">4</div>
+            <h2>Press The Red Button!</h2>
+            <p>Ready? Press the big red button to make your game!</p>
+            <div class="red-button-container">
+                <button class="red-button" id="redButton">
+                    MAKE MY<br>GAME!
+                </button>
+            </div>
+        </div>
+
+        <!-- MODE SELECTION -->
+        <div class="mode-select" id="modeSelect">
+            <h2 class="mode-title">Choose Your Game!</h2>
+            <div class="mode-buttons">
+                <button class="mode-btn maze-mode-btn" id="playMazeBtn">
+                    🏰<br>Maze Game
+                </button>
+                <button class="mode-btn quiz-mode-btn" id="playQuizBtn">
+                    🧠<br>Quiz Game
+                </button>
+                <button class="mode-btn jump-mode-btn" id="playJumpBtn">
+                    🌋<br>Jump Game
+                </button>
+            </div>
+        </div>
+
+        <!-- CHARACTER SELECT (for Jump Game) -->
+        <div class="char-select" id="charSelect">
+            <h2>Pick Your Hero!</h2>
+            <div class="char-options">
+                <div class="char-option ron-opt" id="pickRon">
+                    <img src="CHARACTERS/RON.png" alt="RON">
+                    <div class="char-name">RON</div>
+                </div>
+                <div class="char-option mary-opt" id="pickMary">
+                    <img src="CHARACTERS/MARY.png" alt="MARY">
+                    <div class="char-name">MARY</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- THE JUMP GAME -->
+        <div class="jump-section" id="jumpSection">
+            <div class="jump-hud">
+                <span>🌋 Level: <strong id="jumpLevelNum">1</strong></span>
+                <span>💎 <strong id="jumpDiamonds">0</strong></span>
+                <span id="jumpLivesDisplay">❤️❤️❤️</span>
+                <span>🏁 <strong id="jumpCheckpointText"></strong></span>
+            </div>
+            <div class="jump-canvas-wrap">
+                <canvas id="jumpCanvas" width="600" height="350"></canvas>
+            </div>
+            <div class="jump-mobile-controls">
+                <button id="jumpBtnLeft">⬅️</button>
+                <button id="jumpBtnUp">⬆️ JUMP</button>
+                <button id="jumpBtnRight">➡️</button>
+            </div>
+            <div class="jump-message" id="jumpMessage">
+                <div id="jumpMsgContent"></div>
+            </div>
+            <button class="new-game-btn" id="jumpBackBtn">Make Another Game!</button>
+        </div>
+
+        <!-- THE QUIZ GAME -->
+        <div class="quiz-section" id="quizSection">
+            <div class="game-header">
+                <h2 id="quizTitle">Quiz Game</h2>
+                <div class="game-stats">
+                    <span>❓ Q: <strong id="questionNum">1</strong>/<strong id="totalQuestions">10</strong></span>
+                    <span>✅ Score: <strong id="quizScore">0</strong></span>
+                    <span id="quizLivesDisplay">❤️❤️❤️</span>
+                </div>
+            </div>
+
+            <div class="quiz-card" id="quizCard">
+                <div class="quiz-type-badge" id="quizTypeBadge">TRIVIA</div>
+                <p class="quiz-question" id="quizQuestion">Question goes here?</p>
+                <div class="quiz-answers" id="quizAnswers"></div>
+            </div>
+
+            <div class="quiz-feedback" id="quizFeedback"></div>
+
+            <div class="win-message" id="quizEndMessage">
+                <span id="quizEndEmoji">🎉</span> <span id="quizEndTitle">QUIZ COMPLETE!</span> <span id="quizEndEmoji2">🎉</span><br>
+                <span id="quizEndText"></span>
+            </div>
+
+            <button class="new-game-btn" id="quizBackBtn">Make Another Game!</button>
+        </div>
+
+        <!-- THE MAZE GAME -->
+        <div class="game-section" id="gameSection">
+            <div class="game-header">
+                <h2 id="gameTitle">Your Game</h2>
+                <div class="game-stats">
+                    <span>📊 Level: <strong id="levelNum">1</strong></span>
+                    <span>⭐ <strong id="starCount">0</strong>/<strong id="totalStars">0</strong></span>
+                    <span id="livesDisplay">❤️❤️❤️</span>
+                    <span>🏆 <strong id="moveCount">0</strong></span>
+                </div>
+            </div>
+
+            <canvas id="mazeCanvas" width="400" height="400"></canvas>
+
+            <p class="game-controls-info">Use <strong>Arrow Keys</strong> to move! Collect ⭐ stars and dodge 👾 enemies!</p>
+
+            <!-- Mobile controls for touch devices -->
+            <div class="mobile-controls">
+                <div class="mobile-controls-row">
+                    <div style="width:55px"></div>
+                    <button class="mobile-btn" id="btnUp">⬆</button>
+                    <div style="width:55px"></div>
+                </div>
+                <div class="mobile-controls-row">
+                    <button class="mobile-btn" id="btnLeft">⬅</button>
+                    <button class="mobile-btn" id="btnDown">⬇</button>
+                    <button class="mobile-btn" id="btnRight">➡</button>
+                </div>
+            </div>
+
+            <div class="win-message" id="winMessage">
+                <span id="winEmoji">🎉</span> <span id="winTitle">LEVEL COMPLETE!</span> <span id="winEmoji2">🎉</span><br>
+                <span id="winText"></span><br>
+                <button class="new-game-btn" id="nextLevelBtn" style="background:#6bcb77; margin-top:10px;">Next Level ➡</button>
+            </div>
+
+            <button class="new-game-btn" id="newGameBtn">Make Another Game!</button>
+        </div>
+
+        <div class="footer">
+            Made by Luan & Mabel | Luan and Mabel's Game Maker
+        </div>
+    </div>
+
+    <script>
+        // ===== DRAWING CANVAS =====
+        const canvas = document.getElementById('drawCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let currentColor = '#000000';
+        let isEraser = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            if (e.touches) {
+                return {
+                    x: (e.touches[0].clientX - rect.left) * scaleX,
+                    y: (e.touches[0].clientY - rect.top) * scaleY
+                };
+            }
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            const pos = getCanvasPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+            e.preventDefault();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getCanvasPos(e);
+            const brushSize = document.getElementById('brushSize').value;
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = isEraser ? '#ffffff' : currentColor;
+            ctx.lineWidth = isEraser ? brushSize * 2 : brushSize;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function stopDraw() {
+            isDrawing = false;
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('mouseleave', stopDraw);
+        canvas.addEventListener('touchstart', startDraw);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDraw);
+
+        // Color picker
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentColor = btn.dataset.color;
+                isEraser = false;
+                document.getElementById('eraserBtn').textContent = 'Eraser';
+            });
+        });
+
+        // Eraser
+        document.getElementById('eraserBtn').addEventListener('click', () => {
+            isEraser = !isEraser;
+            document.getElementById('eraserBtn').textContent = isEraser ? 'Drawing' : 'Eraser';
+        });
+
+        // Clear
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        });
+
+        // ===== ROBOT FRIEND =====
+        const gameNameInput = document.getElementById('gameName');
+        const robotSpeech = document.getElementById('robotSpeech');
+
+        gameNameInput.addEventListener('input', () => {
+            const name = gameNameInput.value.trim();
+            if (name) {
+                robotSpeech.textContent = 'Wow! "' + name + '" sounds like an AMAZING game, Luan! 🎮';
+            } else {
+                robotSpeech.textContent = "Hi Luan! I'm Robo! What's your game called? Type it below!";
+            }
+        });
+
+        // ===== MAZE GAME ENGINE =====
+        const mazeCanvas = document.getElementById('mazeCanvas');
+        const mctx = mazeCanvas.getContext('2d');
+        let currentLevel = 1;
+        let mazeCols = 9;
+        let mazeRows = 9;
+        let cellSize;
+        let maze = [];
+        let playerRow = 1;
+        let playerCol = 1;
+        let stars = [];
+        let collectedStars = 0;
+        let totalStarsCount = 0;
+        let moves = 0;
+        let gameActive = false;
+        let playerImage = null;
+        let enemies = [];
+        let lives = 3;
+        let enemyTimer = null;
+        let boss = null;
+        let bossTimer = null;
+
+        // Level settings — enemySpeed is how often enemies move (higher = slower = easier)
+        const levels = [
+            { cols: 11, rows: 11, stars: 3,  enemies: 0, wallColor: '#2a3a6a', name: 'The Garden',      enemySpeed: 0,    openness: 2 },
+            { cols: 11, rows: 11, stars: 5,  enemies: 1, wallColor: '#4a2a6a', name: 'The Castle',      enemySpeed: 1000, openness: 2 },
+            { cols: 13, rows: 13, stars: 7,  enemies: 2, wallColor: '#2a6a4a', name: 'The Forest',      enemySpeed: 900,  openness: 1 },
+            { cols: 15, rows: 15, stars: 9,  enemies: 3, wallColor: '#6a4a2a', name: 'The Cave',        enemySpeed: 800,  openness: 1 },
+            { cols: 17, rows: 17, stars: 10, enemies: 5, wallColor: '#6a2a2a', name: 'The Dragon Lair', enemySpeed: 700,  openness: 1 },
+            { cols: 19, rows: 19, stars: 12, enemies: 3, wallColor: '#5a1a1a', name: 'BOSS FIGHT',      enemySpeed: 700,  openness: 1, boss: true },
+        ];
+
+        function getLevelSettings() {
+            const idx = Math.min(currentLevel - 1, levels.length - 1);
+            return levels[idx];
+        }
+
+        // Generate a maze using recursive backtracking
+        function generateMaze() {
+            const settings = getLevelSettings();
+            mazeCols = settings.cols;
+            mazeRows = settings.rows;
+
+            // Start with all walls
+            maze = [];
+            for (let r = 0; r < mazeRows; r++) {
+                maze[r] = [];
+                for (let c = 0; c < mazeCols; c++) {
+                    maze[r][c] = 1; // 1 = wall
+                }
+            }
+
+            // Carve paths using iterative backtracking (no recursion = no stack overflow on big mazes)
+            const stack = [];
+            maze[1][1] = 0;
+            stack.push([1, 1]);
+
+            while (stack.length > 0) {
+                const [r, c] = stack[stack.length - 1];
+                const dirs = [[-2,0],[2,0],[0,-2],[0,2]];
+                // Shuffle directions
+                for (let i = dirs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+                }
+                let found = false;
+                for (const [dr, dc] of dirs) {
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr > 0 && nr < mazeRows && nc > 0 && nc < mazeCols && maze[nr][nc] === 1) {
+                        maze[r + dr/2][c + dc/2] = 0;
+                        maze[nr][nc] = 0;
+                        stack.push([nr, nc]);
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    stack.pop();
+                }
+            }
+
+            // Open up extra paths to make the maze less tight
+            // The "openness" setting controls how many extra walls we remove
+            const extraOpenings = settings.openness || 0;
+            for (let i = 0; i < extraOpenings; i++) {
+                for (let r = 2; r < mazeRows - 2; r++) {
+                    for (let c = 2; c < mazeCols - 2; c++) {
+                        if (maze[r][c] === 1) {
+                            // Count how many path neighbours this wall has
+                            let pathNeighbours = 0;
+                            if (maze[r-1][c] === 0) pathNeighbours++;
+                            if (maze[r+1][c] === 0) pathNeighbours++;
+                            if (maze[r][c-1] === 0) pathNeighbours++;
+                            if (maze[r][c+1] === 0) pathNeighbours++;
+                            // If wall is between two paths, randomly remove it
+                            if (pathNeighbours >= 2 && Math.random() < 0.3) {
+                                maze[r][c] = 0;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Always clear a safe area around the player start (top-left)
+            for (let r = 1; r <= 3 && r < mazeRows - 1; r++) {
+                for (let c = 1; c <= 3 && c < mazeCols - 1; c++) {
+                    maze[r][c] = 0;
+                }
+            }
+
+            // Place stars on random empty cells (not on player start)
+            stars = [];
+            const emptyCells = [];
+            for (let r = 0; r < mazeRows; r++) {
+                for (let c = 0; c < mazeCols; c++) {
+                    if (maze[r][c] === 0 && !(r === 1 && c === 1)) {
+                        emptyCells.push([r, c]);
+                    }
+                }
+            }
+            // Shuffle and pick some for stars
+            for (let i = emptyCells.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [emptyCells[i], emptyCells[j]] = [emptyCells[j], emptyCells[i]];
+            }
+            const numStars = Math.min(settings.stars, emptyCells.length);
+            for (let i = 0; i < numStars; i++) {
+                stars.push({ row: emptyCells[i][0], col: emptyCells[i][1], collected: false });
+            }
+            totalStarsCount = numStars;
+            collectedStars = 0;
+            moves = 0;
+
+            // Place enemies on random empty cells (far from player start)
+            enemies = [];
+            // Remove cells used by stars and cells near player
+            const enemyCells = emptyCells.filter((cell, idx) => {
+                if (idx < numStars) return false; // already used for stars
+                const dist = Math.abs(cell[0] - 1) + Math.abs(cell[1] - 1);
+                return dist > 6; // at least 6 steps away from start
+            });
+            const numEnemies = Math.min(settings.enemies, enemyCells.length);
+            for (let i = 0; i < numEnemies; i++) {
+                const cell = enemyCells[i];
+                enemies.push({
+                    row: cell[0],
+                    col: cell[1],
+                    dir: Math.random() < 0.5 ? 'vertical' : 'horizontal',
+                    forward: true
+                });
+            }
+
+            // Spawn boss if this is a boss level
+            boss = null;
+            if (settings.boss) {
+                // Find a spot far from the player for the boss
+                // Boss occupies one cell but is drawn bigger
+                const bossCells = emptyCells.filter((cell, idx) => {
+                    if (idx < numStars + numEnemies) return false;
+                    const dist = Math.abs(cell[0] - 1) + Math.abs(cell[1] - 1);
+                    return dist > 8;
+                });
+                if (bossCells.length > 0) {
+                    const bc = bossCells[0];
+                    boss = { row: bc[0], col: bc[1], hp: 3 };
+                }
+            }
+        }
+
+        // Move enemies along their patrol path
+        function moveEnemies() {
+            if (!gameActive) return;
+            for (const enemy of enemies) {
+                // Try to move in current direction
+                let dr = 0, dc = 0;
+                if (enemy.dir === 'vertical') {
+                    dr = enemy.forward ? 1 : -1;
+                } else {
+                    dc = enemy.forward ? 1 : -1;
+                }
+                const nr = enemy.row + dr;
+                const nc = enemy.col + dc;
+                if (nr > 0 && nr < mazeRows && nc > 0 && nc < mazeCols && maze[nr][nc] === 0) {
+                    enemy.row = nr;
+                    enemy.col = nc;
+                } else {
+                    // Reverse direction
+                    enemy.forward = !enemy.forward;
+                    // Try the other way
+                    dr = -dr;
+                    dc = -dc;
+                    const nr2 = enemy.row + dr;
+                    const nc2 = enemy.col + dc;
+                    if (nr2 > 0 && nr2 < mazeRows && nc2 > 0 && nc2 < mazeCols && maze[nr2][nc2] === 0) {
+                        enemy.row = nr2;
+                        enemy.col = nc2;
+                    }
+                    // If both blocked, try switching direction axis
+                    else {
+                        enemy.dir = enemy.dir === 'vertical' ? 'horizontal' : 'vertical';
+                    }
+                }
+            }
+
+            // Check if enemy caught the player
+            checkEnemyCollision();
+            drawMaze();
+        }
+
+        // Check if any enemy is on the player
+        function checkEnemyCollision() {
+            if (!gameActive) return;
+            for (const enemy of enemies) {
+                if (enemy.row === playerRow && enemy.col === playerCol) {
+                    lives--;
+                    document.getElementById('livesDisplay').textContent = '❤️'.repeat(lives);
+                    if (lives <= 0) {
+                        // Game over!
+                        gameActive = false;
+                        if (enemyTimer) clearInterval(enemyTimer);
+                        document.getElementById('winTitle').textContent = 'GAME OVER!';
+                        document.getElementById('winEmoji').textContent = '💀';
+                        document.getElementById('winEmoji2').textContent = '💀';
+                        document.getElementById('winText').textContent =
+                            'The enemies got you! Press "Make Another Game" to try again!';
+                        document.getElementById('nextLevelBtn').style.display = 'none';
+                        document.getElementById('winMessage').classList.add('visible');
+                    } else {
+                        // Reset player position but keep stars collected
+                        playerRow = 1;
+                        playerCol = 1;
+                        drawMaze();
+                    }
+                    return;
+                }
+            }
+        }
+
+        // Move boss toward the player
+        function moveBoss() {
+            if (!gameActive || !boss) return;
+
+            // Simple chase: try to move toward player
+            const dr = playerRow - boss.row;
+            const dc = playerCol - boss.col;
+
+            // Try vertical first if farther vertically, else horizontal
+            let tryMoves = [];
+            if (Math.abs(dr) >= Math.abs(dc)) {
+                if (dr !== 0) tryMoves.push([dr > 0 ? 1 : -1, 0]);
+                if (dc !== 0) tryMoves.push([0, dc > 0 ? 1 : -1]);
+            } else {
+                if (dc !== 0) tryMoves.push([0, dc > 0 ? 1 : -1]);
+                if (dr !== 0) tryMoves.push([dr > 0 ? 1 : -1, 0]);
+            }
+            // Also try random perpendicular moves so boss doesn't get stuck
+            tryMoves.push([1, 0], [-1, 0], [0, 1], [0, -1]);
+
+            for (const [mr, mc] of tryMoves) {
+                const nr = boss.row + mr;
+                const nc = boss.col + mc;
+                if (nr > 0 && nr < mazeRows && nc > 0 && nc < mazeCols && maze[nr][nc] === 0) {
+                    boss.row = nr;
+                    boss.col = nc;
+                    break;
+                }
+            }
+
+            // Check if boss caught player
+            if (boss.row === playerRow && boss.col === playerCol) {
+                lives--;
+                document.getElementById('livesDisplay').textContent = '❤️'.repeat(Math.max(0, lives));
+                if (lives <= 0) {
+                    gameActive = false;
+                    if (enemyTimer) clearInterval(enemyTimer);
+                    if (bossTimer) clearInterval(bossTimer);
+                    document.getElementById('winTitle').textContent = 'THE BOSS GOT YOU!';
+                    document.getElementById('winEmoji').textContent = '🐲';
+                    document.getElementById('winEmoji2').textContent = '💀';
+                    document.getElementById('winText').textContent =
+                        'The dragon wins this time! Press "Make Another Game" to try again!';
+                    document.getElementById('nextLevelBtn').style.display = 'none';
+                    document.getElementById('winMessage').classList.add('visible');
+                } else {
+                    playerRow = 1;
+                    playerCol = 1;
+                }
+            }
+
+            drawMaze();
+        }
+
+        // Capture the player's drawing as a small image
+        function capturePlayerImage() {
+            // Create a small version of the drawing for the maze
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 40;
+            tempCanvas.height = 40;
+            const tctx = tempCanvas.getContext('2d');
+            tctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, 40, 40);
+            playerImage = tempCanvas;
+        }
+
+        // Draw the maze
+        function drawMaze() {
+            const settings = getLevelSettings();
+            const w = mazeCanvas.width;
+            const h = mazeCanvas.height;
+            cellSize = Math.floor(Math.min(w, h) / Math.max(mazeCols, mazeRows));
+            const offsetX = Math.floor((w - cellSize * mazeCols) / 2);
+            const offsetY = Math.floor((h - cellSize * mazeRows) / 2);
+
+            // Clear
+            mctx.fillStyle = '#111';
+            mctx.fillRect(0, 0, w, h);
+
+            for (let r = 0; r < mazeRows; r++) {
+                for (let c = 0; c < mazeCols; c++) {
+                    const x = offsetX + c * cellSize;
+                    const y = offsetY + r * cellSize;
+                    if (maze[r][c] === 1) {
+                        // Wall - colour changes per level!
+                        mctx.fillStyle = settings.wallColor;
+                        mctx.fillRect(x, y, cellSize, cellSize);
+                        mctx.strokeStyle = '#1a1a2e';
+                        mctx.lineWidth = 1;
+                        mctx.strokeRect(x, y, cellSize, cellSize);
+                    } else {
+                        // Path
+                        mctx.fillStyle = '#1a1a2e';
+                        mctx.fillRect(x, y, cellSize, cellSize);
+                    }
+                }
+            }
+
+            // Draw stars
+            for (const star of stars) {
+                if (!star.collected) {
+                    const sx = offsetX + star.col * cellSize + cellSize / 2;
+                    const sy = offsetY + star.row * cellSize + cellSize / 2;
+                    mctx.font = Math.floor(cellSize * 0.7) + 'px serif';
+                    mctx.textAlign = 'center';
+                    mctx.textBaseline = 'middle';
+                    mctx.fillText('⭐', sx, sy);
+                }
+            }
+
+            // Draw enemies
+            for (const enemy of enemies) {
+                const ex = offsetX + enemy.col * cellSize + cellSize / 2;
+                const ey = offsetY + enemy.row * cellSize + cellSize / 2;
+                mctx.font = Math.floor(cellSize * 0.7) + 'px serif';
+                mctx.textAlign = 'center';
+                mctx.textBaseline = 'middle';
+                mctx.fillText('👾', ex, ey);
+            }
+
+            // Draw boss
+            if (boss) {
+                const bx = offsetX + boss.col * cellSize + cellSize / 2;
+                const by = offsetY + boss.row * cellSize + cellSize / 2;
+                // Boss is drawn bigger than normal enemies
+                mctx.font = Math.floor(cellSize * 1.1) + 'px serif';
+                mctx.textAlign = 'center';
+                mctx.textBaseline = 'middle';
+                mctx.fillText('🐲', bx, by);
+            }
+
+            // Draw player (the character they drew!)
+            const px = offsetX + playerCol * cellSize;
+            const py = offsetY + playerRow * cellSize;
+            if (playerImage) {
+                mctx.drawImage(playerImage, px + 2, py + 2, cellSize - 4, cellSize - 4);
+                // Add a little border so you can see the character
+                mctx.strokeStyle = '#ffd93d';
+                mctx.lineWidth = 2;
+                mctx.strokeRect(px + 1, py + 1, cellSize - 2, cellSize - 2);
+            } else {
+                // Fallback: draw a simple circle
+                mctx.fillStyle = '#ffd93d';
+                mctx.beginPath();
+                mctx.arc(px + cellSize/2, py + cellSize/2, cellSize/3, 0, Math.PI * 2);
+                mctx.fill();
+            }
+
+            // Update UI
+            document.getElementById('starCount').textContent = collectedStars;
+            document.getElementById('totalStars').textContent = totalStarsCount;
+            document.getElementById('moveCount').textContent = moves;
+        }
+
+        // Move the player
+        function movePlayer(dr, dc) {
+            if (!gameActive) return;
+            const newRow = playerRow + dr;
+            const newCol = playerCol + dc;
+            // Check bounds and walls
+            if (newRow >= 0 && newRow < mazeRows && newCol >= 0 && newCol < mazeCols && maze[newRow][newCol] === 0) {
+                playerRow = newRow;
+                playerCol = newCol;
+                moves++;
+
+                // Check for star collection
+                for (const star of stars) {
+                    if (!star.collected && star.row === playerRow && star.col === playerCol) {
+                        star.collected = true;
+                        collectedStars++;
+                    }
+                }
+
+                drawMaze();
+
+                // Check if player walked into an enemy
+                checkEnemyCollision();
+                if (!gameActive) return; // player died
+
+                // Check if player walked into the boss
+                if (boss && boss.row === playerRow && boss.col === playerCol) {
+                    lives--;
+                    document.getElementById('livesDisplay').textContent = '❤️'.repeat(Math.max(0, lives));
+                    if (lives <= 0) {
+                        gameActive = false;
+                        if (enemyTimer) clearInterval(enemyTimer);
+                        if (bossTimer) clearInterval(bossTimer);
+                        document.getElementById('winTitle').textContent = 'THE BOSS GOT YOU!';
+                        document.getElementById('winEmoji').textContent = '🐲';
+                        document.getElementById('winEmoji2').textContent = '💀';
+                        document.getElementById('winText').textContent =
+                            'The dragon wins this time! Press "Make Another Game" to try again!';
+                        document.getElementById('nextLevelBtn').style.display = 'none';
+                        document.getElementById('winMessage').classList.add('visible');
+                        return;
+                    } else {
+                        playerRow = 1;
+                        playerCol = 1;
+                        drawMaze();
+                        return;
+                    }
+                }
+
+                // Check win
+                if (collectedStars === totalStarsCount) {
+                    gameActive = false;
+                    if (enemyTimer) clearInterval(enemyTimer);
+                    if (bossTimer) clearInterval(bossTimer);
+                    document.getElementById('winEmoji').textContent = '🎉';
+                    document.getElementById('winEmoji2').textContent = '🎉';
+                    const isLastLevel = currentLevel >= levels.length;
+                    if (isLastLevel) {
+                        document.getElementById('winEmoji').textContent = '👑';
+                        document.getElementById('winEmoji2').textContent = '🐲';
+                        document.getElementById('winTitle').textContent = 'YOU DEFEATED THE DRAGON!';
+                        document.getElementById('winText').textContent =
+                            'All ' + levels.length + ' levels beaten! You are a LEGEND, Luan! 👑';
+                        document.getElementById('nextLevelBtn').style.display = 'none';
+                    } else {
+                        const nextSettings = levels[currentLevel]; // currentLevel is 1-based, so this is the next
+                        document.getElementById('winTitle').textContent = 'LEVEL ' + currentLevel + ' COMPLETE!';
+                        document.getElementById('winText').textContent =
+                            'Done in ' + moves + ' moves! Next up: ' + nextSettings.name + '!';
+                        document.getElementById('nextLevelBtn').style.display = 'inline-block';
+                    }
+                    document.getElementById('winMessage').classList.add('visible');
+                }
+            }
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive) return;
+            switch(e.key) {
+                case 'ArrowUp':    e.preventDefault(); movePlayer(-1, 0); break;
+                case 'ArrowDown':  e.preventDefault(); movePlayer(1, 0); break;
+                case 'ArrowLeft':  e.preventDefault(); movePlayer(0, -1); break;
+                case 'ArrowRight': e.preventDefault(); movePlayer(0, 1); break;
+            }
+        });
+
+        // Mobile controls
+        document.getElementById('btnUp').addEventListener('click', () => movePlayer(-1, 0));
+        document.getElementById('btnDown').addEventListener('click', () => movePlayer(1, 0));
+        document.getElementById('btnLeft').addEventListener('click', () => movePlayer(0, -1));
+        document.getElementById('btnRight').addEventListener('click', () => movePlayer(0, 1));
+
+        // Next level button
+        document.getElementById('nextLevelBtn').addEventListener('click', () => {
+            currentLevel++;
+            document.getElementById('levelNum').textContent = currentLevel;
+            generateMaze();
+            playerRow = 1;
+            playerCol = 1;
+            gameActive = true;
+            document.getElementById('winMessage').classList.remove('visible');
+            const settings = getLevelSettings();
+            const isBoss = settings.boss;
+            document.querySelector('.title-section p').textContent =
+                'Level ' + currentLevel + ': ' + settings.name + (isBoss ? ' — DEFEAT THE DRAGON!' : ' — Dodge the enemies!');
+            // Restart timers with level-specific speed
+            if (enemyTimer) clearInterval(enemyTimer);
+            if (bossTimer) clearInterval(bossTimer);
+            if (settings.enemies > 0) {
+                enemyTimer = setInterval(moveEnemies, settings.enemySpeed);
+            }
+            if (boss) bossTimer = setInterval(moveBoss, 1000);
+            drawMaze();
+        });
+
+        // ===== QUIZ GAME ENGINE =====
+        const quizQuestions = [
+            // === TRIVIA (30 questions) ===
+            { type: 'trivia', question: 'Which planet has the most moons?', answers: ['Jupiter', 'Saturn', 'Uranus', 'Neptune'], correct: 1 },
+            { type: 'trivia', question: 'What is the smallest bone in the human body?', answers: ['Toe bone', 'Stapes (ear bone)', 'Kneecap', 'Pinky bone'], correct: 1 },
+            { type: 'trivia', question: 'How many hearts does an octopus have?', answers: ['1', '2', '3', '4'], correct: 2 },
+            { type: 'trivia', question: 'Which animal can sleep for 3 years without eating?', answers: ['Bear', 'Snail', 'Tortoise', 'Bat'], correct: 1 },
+            { type: 'trivia', question: 'What is the only metal that is liquid at room temperature?', answers: ['Gold', 'Silver', 'Mercury', 'Iron'], correct: 2 },
+            { type: 'trivia', question: 'What is the biggest animal that has EVER lived?', answers: ['T-Rex', 'African Elephant', 'Blue Whale', 'Megalodon'], correct: 2 },
+            { type: 'trivia', question: 'How many teeth does an adult human have?', answers: ['28', '30', '32', '36'], correct: 2 },
+            { type: 'trivia', question: 'Which country has the most people?', answers: ['USA', 'India', 'China', 'Russia'], correct: 1 },
+            { type: 'trivia', question: 'What is the fastest bird in the world?', answers: ['Eagle', 'Peregrine Falcon', 'Hawk', 'Ostrich'], correct: 1 },
+            { type: 'trivia', question: 'What are baby kangaroos called?', answers: ['Cubs', 'Pups', 'Joeys', 'Kits'], correct: 2 },
+            { type: 'trivia', question: 'Which planet spins on its side?', answers: ['Mars', 'Venus', 'Uranus', 'Neptune'], correct: 2 },
+            { type: 'trivia', question: 'How many bones does a shark have?', answers: ['0', '100', '206', '300'], correct: 0 },
+            { type: 'trivia', question: 'What colour is an emerald?', answers: ['Red', 'Blue', 'Green', 'Purple'], correct: 2 },
+            { type: 'trivia', question: 'What is the tallest mountain in the world?', answers: ['K2', 'Kilimanjaro', 'Mount Everest', 'Mont Blanc'], correct: 2 },
+            { type: 'trivia', question: 'Which sea creature has the most legs?', answers: ['Octopus (8)', 'Crab (10)', 'Lobster (10)', 'Centipede (up to 354!)'], correct: 3 },
+            { type: 'trivia', question: 'What gas makes up most of the air we breathe?', answers: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Helium'], correct: 2 },
+            { type: 'trivia', question: 'How many stomachs does a cow have?', answers: ['1', '2', '4', '7'], correct: 2 },
+            { type: 'trivia', question: 'What is the longest river in the world?', answers: ['Amazon', 'Nile', 'Mississippi', 'Yangtze'], correct: 1 },
+            { type: 'trivia', question: 'Which animal has the longest tongue compared to its body?', answers: ['Anteater', 'Chameleon', 'Giraffe', 'Frog'], correct: 1 },
+            { type: 'trivia', question: 'What is the driest continent on Earth?', answers: ['Africa', 'Australia', 'Antarctica', 'Asia'], correct: 2 },
+            { type: 'trivia', question: 'How many noses does a slug have?', answers: ['1', '2', '4', '0'], correct: 2 },
+            { type: 'trivia', question: 'What is the most common eye colour in the world?', answers: ['Blue', 'Green', 'Brown', 'Hazel'], correct: 2 },
+            { type: 'trivia', question: 'Which insect can lift 50 times its own body weight?', answers: ['Bee', 'Ant', 'Beetle', 'Grasshopper'], correct: 1 },
+            { type: 'trivia', question: 'What is a group of wolves called?', answers: ['A herd', 'A pack', 'A flock', 'A swarm'], correct: 1 },
+            { type: 'trivia', question: 'How long does it take light from the Sun to reach Earth?', answers: ['1 second', '8 minutes', '1 hour', '1 day'], correct: 1 },
+            { type: 'trivia', question: 'What animal has the strongest bite?', answers: ['Lion', 'Great White Shark', 'Crocodile', 'Hippo'], correct: 2 },
+            { type: 'trivia', question: 'Which planet has the Great Red Spot?', answers: ['Mars', 'Saturn', 'Jupiter', 'Neptune'], correct: 2 },
+            { type: 'trivia', question: 'What type of animal is a Komodo dragon?', answers: ['Dinosaur', 'Lizard', 'Snake', 'Crocodile'], correct: 1 },
+            { type: 'trivia', question: 'How many bones are in the human body?', answers: ['150', '206', '300', '350'], correct: 1 },
+            { type: 'trivia', question: 'What is the hardest rock on Earth?', answers: ['Granite', 'Marble', 'Diamond', 'Obsidian'], correct: 2 },
+            // === TRUE OR FALSE (30 questions) ===
+            { type: 'truefalse', question: 'A group of flamingos is called a "flamboyance".', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Strawberries are actually berries.', answers: ['True', 'False'], correct: 1 },
+            { type: 'truefalse', question: 'Venus is the hottest planet even though Mercury is closer to the Sun.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Goldfish only have a 3-second memory.', answers: ['True', 'False'], correct: 1 },
+            { type: 'truefalse', question: 'A crocodile cannot stick its tongue out.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Honey never goes bad — even after thousands of years!', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Bats are blind.', answers: ['True', 'False'], correct: 1 },
+            { type: 'truefalse', question: 'The planet Saturn could float in water.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Dolphins sleep with one eye open.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Humans and bananas share about 60% of the same DNA.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'A sneeze travels faster than a car on the motorway.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'The Eiffel Tower is taller in summer than in winter.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Cows can walk up stairs but not down them.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'An eagle can see a rabbit from 3 kilometres away.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Elephants are the only animals that can\'t jump.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'A jellyfish is made of about 95% water.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'The Moon has its own light.', answers: ['True', 'False'], correct: 1 },
+            { type: 'truefalse', question: 'Spiders are insects.', answers: ['True', 'False'], correct: 1 },
+            { type: 'truefalse', question: 'A cheetah can run faster than a car in a city.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Tomatoes are a fruit, not a vegetable.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Polar bears have black skin under their white fur.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'It rains diamonds on Jupiter and Saturn.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'A caterpillar has more muscles than a human.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Owls can turn their heads all the way around (360 degrees).', answers: ['True', 'False'], correct: 1 },
+            { type: 'truefalse', question: 'Your fingernails grow faster than your toenails.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'A woodpecker can peck 20 times per second.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Sound travels faster in water than in air.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'Camels store water in their humps.', answers: ['True', 'False'], correct: 1 },
+            { type: 'truefalse', question: 'A cockroach can live for a week without its head.', answers: ['True', 'False'], correct: 0 },
+            { type: 'truefalse', question: 'The Great Wall of China can be seen from space with the naked eye.', answers: ['True', 'False'], correct: 1 },
+        ];
+
+        let quizOrder = [];
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizLives = 3;
+        let quizActive = false;
+        const QUIZ_TOTAL = 10;
+
+        function startQuiz(gameName) {
+            // Shuffle and pick 10 questions
+            const shuffled = [...quizQuestions];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            quizOrder = shuffled.slice(0, QUIZ_TOTAL);
+            quizIndex = 0;
+            quizScore = 0;
+            quizLives = 3;
+            quizActive = true;
+
+            document.getElementById('quizTitle').textContent = gameName;
+            document.getElementById('quizScore').textContent = '0';
+            document.getElementById('quizLivesDisplay').textContent = '❤️❤️❤️';
+            document.getElementById('quizEndMessage').classList.remove('visible');
+            document.getElementById('quizFeedback').classList.remove('visible');
+            document.getElementById('quizSection').classList.add('visible');
+            document.getElementById('quizCard').style.display = 'block';
+
+            showQuestion();
+            document.getElementById('quizSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showQuestion() {
+            const q = quizOrder[quizIndex];
+            document.getElementById('questionNum').textContent = quizIndex + 1;
+            document.getElementById('totalQuestions').textContent = QUIZ_TOTAL;
+            document.getElementById('quizQuestion').textContent = q.question;
+
+            const badge = document.getElementById('quizTypeBadge');
+            if (q.type === 'truefalse') {
+                badge.textContent = 'TRUE OR FALSE';
+                badge.className = 'quiz-type-badge true-false';
+            } else {
+                badge.textContent = 'TRIVIA';
+                badge.className = 'quiz-type-badge';
+            }
+
+            const answersDiv = document.getElementById('quizAnswers');
+            answersDiv.innerHTML = '';
+            q.answers.forEach((answer, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-answer-btn';
+                btn.textContent = answer;
+                btn.addEventListener('click', () => selectAnswer(idx));
+                answersDiv.appendChild(btn);
+            });
+
+            document.getElementById('quizFeedback').classList.remove('visible');
+        }
+
+        function selectAnswer(idx) {
+            if (!quizActive) return;
+            const q = quizOrder[quizIndex];
+            const buttons = document.querySelectorAll('.quiz-answer-btn');
+            const feedback = document.getElementById('quizFeedback');
+
+            // Disable all buttons
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (idx === q.correct) {
+                buttons[idx].classList.add('correct');
+                quizScore++;
+                document.getElementById('quizScore').textContent = quizScore;
+                feedback.textContent = '✅ Correct! Nice one, Luan!';
+                feedback.className = 'quiz-feedback visible correct';
+            } else {
+                buttons[idx].classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+                quizLives--;
+                document.getElementById('quizLivesDisplay').textContent = '❤️'.repeat(Math.max(0, quizLives));
+                feedback.textContent = '❌ Nope! The answer was: ' + q.answers[q.correct];
+                feedback.className = 'quiz-feedback visible wrong';
+            }
+
+            // Check if game over
+            if (quizLives <= 0) {
+                quizActive = false;
+                setTimeout(() => {
+                    document.getElementById('quizCard').style.display = 'none';
+                    feedback.classList.remove('visible');
+                    document.getElementById('quizEndEmoji').textContent = '💀';
+                    document.getElementById('quizEndEmoji2').textContent = '💀';
+                    document.getElementById('quizEndTitle').textContent = 'QUIZ OVER!';
+                    document.getElementById('quizEndText').textContent =
+                        'You got ' + quizScore + ' out of ' + QUIZ_TOTAL + ' right! Try again!';
+                    document.getElementById('quizEndMessage').classList.add('visible');
+                }, 1500);
+                return;
+            }
+
+            // Next question after a short delay
+            setTimeout(() => {
+                quizIndex++;
+                if (quizIndex >= QUIZ_TOTAL) {
+                    // Quiz complete!
+                    quizActive = false;
+                    document.getElementById('quizCard').style.display = 'none';
+                    feedback.classList.remove('visible');
+                    document.getElementById('quizEndEmoji').textContent = '🎉';
+                    document.getElementById('quizEndEmoji2').textContent = '🧠';
+                    document.getElementById('quizEndTitle').textContent = 'QUIZ COMPLETE!';
+                    document.getElementById('quizEndText').textContent =
+                        'You scored ' + quizScore + ' out of ' + QUIZ_TOTAL + '! ' +
+                        (quizScore >= 8 ? 'GENIUS! 🧠' : quizScore >= 5 ? 'Great job! 👏' : 'Keep practising! 💪');
+                    document.getElementById('quizEndMessage').classList.add('visible');
+                } else {
+                    showQuestion();
+                }
+            }, 1500);
+        }
+
+        // Quiz back button
+        document.getElementById('quizBackBtn').addEventListener('click', resetToStart);
+
+        // Draw a default character (smiley face) on the canvas
+        function drawDefaultCharacter() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const r = 120;
+            // Face
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffd93d';
+            ctx.fill();
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            // Eyes
+            ctx.beginPath();
+            ctx.arc(cx - 40, cy - 30, 15, 0, Math.PI * 2);
+            ctx.fillStyle = '#000';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(cx + 40, cy - 30, 15, 0, Math.PI * 2);
+            ctx.fill();
+            // Smile
+            ctx.beginPath();
+            ctx.arc(cx, cy + 10, 55, 0.2, Math.PI - 0.2);
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+        }
+
+        let currentGameName = "Luan and Mabel's Game";
+
+        // Show the mode selection screen
+        function showModeSelect(gameName) {
+            capturePlayerImage();
+            currentGameName = gameName;
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('step4').style.display = 'none';
+            document.getElementById('skipBtn').style.display = 'none';
+            document.getElementById('modeSelect').classList.add('visible');
+            document.querySelector('.title-section p').textContent = 'Pick a game mode!';
+            document.getElementById('modeSelect').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Start the maze game
+        function startMaze() {
+            document.getElementById('modeSelect').classList.remove('visible');
+            currentLevel = 1;
+            lives = 3;
+            document.getElementById('livesDisplay').textContent = '❤️❤️❤️';
+            document.getElementById('levelNum').textContent = currentLevel;
+            document.getElementById('gameTitle').textContent = currentGameName;
+            generateMaze();
+            playerRow = 1;
+            playerCol = 1;
+            gameActive = true;
+            if (enemyTimer) clearInterval(enemyTimer);
+            if (bossTimer) clearInterval(bossTimer);
+            const lvl = getLevelSettings();
+            if (lvl.enemies > 0) {
+                enemyTimer = setInterval(moveEnemies, lvl.enemySpeed);
+            }
+            if (boss) bossTimer = setInterval(moveBoss, 1000);
+            document.getElementById('gameSection').classList.add('visible');
+            document.getElementById('winMessage').classList.remove('visible');
+            document.querySelector('.title-section p').textContent =
+                'Level 1: ' + lvl.name + ' — Collect all the stars!';
+            drawMaze();
+            document.getElementById('gameSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Mode buttons
+        document.getElementById('playMazeBtn').addEventListener('click', () => {
+            startMaze();
+            startMusic();
+        });
+        document.getElementById('playQuizBtn').addEventListener('click', () => {
+            document.getElementById('modeSelect').classList.remove('visible');
+            startQuiz(currentGameName);
+            startMusic();
+        });
+
+        // ===== SKIP BUTTON =====
+        document.getElementById('skipBtn').addEventListener('click', () => {
+            drawDefaultCharacter();
+            showModeSelect("Luan and Mabel's Game");
+        });
+
+        // ===== RED BUTTON - START THE GAME =====
+        document.getElementById('redButton').addEventListener('click', () => {
+            const gameName = gameNameInput.value.trim();
+
+            if (!gameName) {
+                robotSpeech.textContent = "Hey Luan! You need to tell me the game name first! 😊";
+                document.getElementById('step3').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            showModeSelect(gameName);
+        });
+
+        // ===== MAKE ANOTHER GAME (shared reset) =====
+        function resetToStart() {
+            gameActive = false;
+            quizActive = false;
+            jumpActive = false;
+            if (enemyTimer) clearInterval(enemyTimer);
+            if (bossTimer) clearInterval(bossTimer);
+            if (jumpAnimFrame) cancelAnimationFrame(jumpAnimFrame);
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'block';
+            document.getElementById('step3').style.display = 'block';
+            document.getElementById('step4').style.display = 'block';
+            document.getElementById('gameSection').classList.remove('visible');
+            document.getElementById('quizSection').classList.remove('visible');
+            document.getElementById('jumpSection').classList.remove('visible');
+            document.getElementById('charSelect').classList.remove('visible');
+            document.getElementById('modeSelect').classList.remove('visible');
+            document.getElementById('winMessage').classList.remove('visible');
+            document.getElementById('jumpMessage').classList.remove('visible');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            gameNameInput.value = '';
+            document.getElementById('gameDescription').value = '';
+            robotSpeech.textContent = "Hi Luan! I'm Robo! What's your game called? Type it below!";
+            document.getElementById('skipBtn').style.display = 'inline-block';
+            document.querySelector('.title-section p').textContent = 'Create your very own game in 4 easy steps!';
+            keysDown = {};
+            stopMusic();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('newGameBtn').addEventListener('click', resetToStart);
+
+        // ===== JUMP GAME ENGINE =====
+        const jumpCanvas = document.getElementById('jumpCanvas');
+        const jctx = jumpCanvas.getContext('2d');
+        const JW = jumpCanvas.width;
+        const JH = jumpCanvas.height;
+
+        let jumpActive = false;
+        let jumpCharImg = null;
+        let jumpCharName = '';
+        let jumpLives = 3;
+        let jumpDiamonds = 0;
+        let jumpLevel = 0;
+        let jumpAnimFrame = null;
+        let jumpCheckpointX = 0;
+        let jumpCheckpointY = 0;
+        let fireballs = [];
+        let fireballTimer = 0;
+
+        // Player state
+        const jp = { x: 50, y: 200, w: 30, h: 30, vx: 0, vy: 0, onGround: false };
+        const GRAVITY = 0.6;
+        const JUMP_FORCE = -12;
+        const MOVE_SPEED = 2.5;
+        let keysDown = {};
+
+        // Camera
+        let camX = 0;
+
+        // Level data
+        const jumpLevels = [
+            {
+                name: 'The Burning Fields',
+                platforms: [
+                    { x: 0, y: 300, w: 200 }, { x: 250, y: 280, w: 120 }, { x: 420, y: 260, w: 150 },
+                    { x: 620, y: 280, w: 100 }, { x: 780, y: 250, w: 130 },
+                    { x: 960, y: 270, w: 120 }, { x: 1130, y: 240, w: 150 },
+                    { x: 1330, y: 260, w: 100 }, { x: 1480, y: 230, w: 150 },
+                    { x: 1680, y: 250, w: 200 },
+                ],
+                diamonds: [
+                    { x: 300, y: 240 }, { x: 480, y: 220 }, { x: 820, y: 210 },
+                    { x: 1000, y: 230 }, { x: 1200, y: 200 }, { x: 1550, y: 190 },
+                ],
+                checkpoints: [{ x: 800, y: 210 }, { x: 1500, y: 190 }],
+                lavaGaps: [
+                    { x: 200, w: 50 }, { x: 370, w: 50 }, { x: 570, w: 50 },
+                    { x: 720, w: 60 }, { x: 910, w: 50 }, { x: 1080, w: 50 },
+                    { x: 1280, w: 50 }, { x: 1430, w: 50 }, { x: 1630, w: 50 },
+                ],
+                goalX: 1830,
+            },
+            {
+                name: 'The Lava Caves',
+                platforms: [
+                    { x: 0, y: 300, w: 150 }, { x: 220, y: 270, w: 100 }, { x: 380, y: 240, w: 80 },
+                    { x: 520, y: 260, w: 100 }, { x: 680, y: 220, w: 90 },
+                    { x: 830, y: 250, w: 110 }, { x: 1000, y: 210, w: 80 },
+                    { x: 1150, y: 240, w: 100 }, { x: 1310, y: 200, w: 90 },
+                    { x: 1460, y: 230, w: 120 }, { x: 1640, y: 200, w: 80 },
+                    { x: 1780, y: 250, w: 200 },
+                ],
+                diamonds: [
+                    { x: 260, y: 230 }, { x: 410, y: 200 }, { x: 560, y: 220 },
+                    { x: 720, y: 180 }, { x: 870, y: 210 }, { x: 1040, y: 170 },
+                    { x: 1190, y: 200 }, { x: 1350, y: 160 },
+                ],
+                checkpoints: [{ x: 550, y: 220 }, { x: 1170, y: 200 }],
+                lavaGaps: [
+                    { x: 150, w: 70 }, { x: 320, w: 60 }, { x: 460, w: 60 },
+                    { x: 620, w: 60 }, { x: 770, w: 60 }, { x: 940, w: 60 },
+                    { x: 1080, w: 70 }, { x: 1250, w: 60 }, { x: 1400, w: 60 },
+                    { x: 1580, w: 60 },
+                ],
+                goalX: 1930,
+            },
+            {
+                name: 'The Crumbling Bridge',
+                platforms: [
+                    { x: 0, y: 300, w: 130 }, { x: 200, y: 260, w: 70 }, { x: 330, y: 230, w: 70 },
+                    { x: 460, y: 250, w: 80 }, { x: 600, y: 210, w: 70 },
+                    { x: 730, y: 240, w: 90 }, { x: 880, y: 200, w: 70 },
+                    { x: 1010, y: 230, w: 80 }, { x: 1150, y: 190, w: 70 },
+                    { x: 1280, y: 220, w: 90 }, { x: 1430, y: 180, w: 70 },
+                    { x: 1560, y: 210, w: 80 }, { x: 1700, y: 240, w: 100 },
+                    { x: 1860, y: 200, w: 80 }, { x: 2000, y: 250, w: 200 },
+                ],
+                diamonds: [
+                    { x: 225, y: 220 }, { x: 355, y: 190 }, { x: 490, y: 210 },
+                    { x: 630, y: 170 }, { x: 760, y: 200 }, { x: 910, y: 160 },
+                    { x: 1040, y: 190 }, { x: 1180, y: 150 }, { x: 1310, y: 180 },
+                    { x: 1460, y: 140 },
+                ],
+                checkpoints: [{ x: 750, y: 200 }, { x: 1290, y: 180 }, { x: 1870, y: 160 }],
+                lavaGaps: [
+                    { x: 130, w: 70 }, { x: 270, w: 60 }, { x: 400, w: 60 },
+                    { x: 540, w: 60 }, { x: 670, w: 60 }, { x: 820, w: 60 },
+                    { x: 950, w: 60 }, { x: 1090, w: 60 }, { x: 1220, w: 60 },
+                    { x: 1370, w: 60 }, { x: 1500, w: 60 }, { x: 1640, w: 60 },
+                    { x: 1800, w: 60 }, { x: 1940, w: 60 },
+                ],
+                goalX: 2150,
+            },
+            {
+                name: 'The Sun Temple',
+                platforms: [
+                    { x: 0, y: 300, w: 120 }, { x: 190, y: 250, w: 60 }, { x: 310, y: 210, w: 60 },
+                    { x: 430, y: 250, w: 70 }, { x: 560, y: 200, w: 60 },
+                    { x: 680, y: 170, w: 60 }, { x: 800, y: 220, w: 80 },
+                    { x: 940, y: 180, w: 60 }, { x: 1060, y: 150, w: 60 },
+                    { x: 1180, y: 200, w: 70 }, { x: 1310, y: 160, w: 60 },
+                    { x: 1430, y: 210, w: 80 }, { x: 1570, y: 170, w: 60 },
+                    { x: 1690, y: 140, w: 60 }, { x: 1810, y: 190, w: 80 },
+                    { x: 1950, y: 250, w: 200 },
+                ],
+                diamonds: [
+                    { x: 210, y: 210 }, { x: 330, y: 170 }, { x: 460, y: 210 },
+                    { x: 580, y: 160 }, { x: 700, y: 130 }, { x: 840, y: 180 },
+                    { x: 960, y: 140 }, { x: 1080, y: 110 }, { x: 1200, y: 160 },
+                    { x: 1330, y: 120 }, { x: 1470, y: 170 }, { x: 1590, y: 130 },
+                ],
+                checkpoints: [{ x: 820, y: 180 }, { x: 1450, y: 170 }],
+                lavaGaps: [
+                    { x: 120, w: 70 }, { x: 250, w: 60 }, { x: 370, w: 60 },
+                    { x: 500, w: 60 }, { x: 620, w: 60 }, { x: 740, w: 60 },
+                    { x: 880, w: 60 }, { x: 1000, w: 60 }, { x: 1120, w: 60 },
+                    { x: 1250, w: 60 }, { x: 1370, w: 60 }, { x: 1510, w: 60 },
+                    { x: 1630, w: 60 }, { x: 1750, w: 60 },
+                ],
+                goalX: 2100,
+                isFinal: true,
+            },
+        ];
+
+        // Current level runtime state
+        let currentJumpLevel = null;
+        let levelDiamonds = [];
+        let levelCheckpoints = [];
+
+        // Find the platform Y at a given X position
+        function findPlatformY(x, platforms) {
+            for (const p of platforms) {
+                if (x >= p.x && x <= p.x + p.w) return p.y;
+            }
+            // Find nearest platform
+            let best = null, bestDist = Infinity;
+            for (const p of platforms) {
+                const cx = p.x + p.w / 2;
+                const dist = Math.abs(x - cx);
+                if (dist < bestDist) { bestDist = dist; best = p; }
+            }
+            return best ? best.y : 250;
+        }
+
+        function loadJumpLevel(idx) {
+            jumpLevel = idx;
+            const lvl = jumpLevels[idx];
+            currentJumpLevel = lvl;
+            // Deep copy diamonds & checkpoints, snap checkpoints to platform surfaces
+            levelDiamonds = lvl.diamonds.map(d => ({ ...d, collected: false }));
+            levelCheckpoints = lvl.checkpoints.map((c, i) => {
+                const platY = findPlatformY(c.x, lvl.platforms);
+                return { x: c.x, y: platY, activated: false, id: i };
+            });
+
+            // Set player at start or checkpoint
+            jp.x = jumpCheckpointX || 50;
+            jp.y = jumpCheckpointY || (lvl.platforms[0].y - jp.h);
+            jp.vx = 0;
+            jp.vy = 0;
+            jp.onGround = false;
+            camX = Math.max(0, jp.x - JW / 3);
+
+            fireballs = [];
+            fireballTimer = 0;
+            document.getElementById('jumpLevelNum').textContent = idx + 1;
+            document.getElementById('jumpCheckpointText').textContent = '';
+            document.querySelector('.title-section p').textContent =
+                'Level ' + (idx + 1) + ': ' + lvl.name + (lvl.isFinal ? ' — Find the Diamond Star!' : '');
+        }
+
+        // Game loop
+        function jumpGameLoop() {
+            if (!jumpActive) return;
+            updateJump();
+            drawJump();
+            jumpAnimFrame = requestAnimationFrame(jumpGameLoop);
+        }
+
+        function updateJump() {
+            // Movement
+            if (keysDown['ArrowLeft'] || keysDown['a']) jp.vx = -MOVE_SPEED;
+            else if (keysDown['ArrowRight'] || keysDown['d']) jp.vx = MOVE_SPEED;
+            else jp.vx = 0;
+
+            // Gravity
+            jp.vy += GRAVITY;
+            jp.x += jp.vx;
+            jp.y += jp.vy;
+
+            // Platform collisions
+            jp.onGround = false;
+            for (const plat of currentJumpLevel.platforms) {
+                if (jp.x + jp.w > plat.x && jp.x < plat.x + plat.w) {
+                    // Landing on top
+                    if (jp.vy >= 0 && jp.y + jp.h >= plat.y && jp.y + jp.h <= plat.y + 20) {
+                        jp.y = plat.y - jp.h;
+                        jp.vy = 0;
+                        jp.onGround = true;
+                    }
+                    // Hitting bottom
+                    else if (jp.vy < 0 && jp.y <= plat.y + 15 && jp.y >= plat.y) {
+                        jp.y = plat.y + 16;
+                        jp.vy = 1;
+                    }
+                }
+            }
+
+            // Collect diamonds
+            for (const d of levelDiamonds) {
+                if (!d.collected && Math.abs(jp.x + jp.w/2 - d.x) < 20 && Math.abs(jp.y + jp.h/2 - d.y) < 20) {
+                    d.collected = true;
+                    jumpDiamonds++;
+                    document.getElementById('jumpDiamonds').textContent = jumpDiamonds;
+                }
+            }
+
+            // Checkpoints
+            for (const cp of levelCheckpoints) {
+                if (!cp.activated && Math.abs(jp.x + jp.w/2 - cp.x) < 25 && Math.abs(jp.y + jp.h/2 - cp.y) < 25) {
+                    cp.activated = true;
+                    jumpCheckpointX = cp.x;
+                    jumpCheckpointY = cp.y - jp.h;
+                    document.getElementById('jumpCheckpointText').textContent = 'Checkpoint!';
+                    setTimeout(() => {
+                        if (jumpActive) document.getElementById('jumpCheckpointText').textContent = '';
+                    }, 2000);
+                }
+            }
+
+            // Fall into lava (below screen or in lava gap)
+            let inLava = jp.y > JH;
+            if (!inLava) {
+                for (const gap of currentJumpLevel.lavaGaps) {
+                    if (jp.x + jp.w > gap.x && jp.x < gap.x + gap.w && jp.y + jp.h > JH - 40) {
+                        inLava = true;
+                        break;
+                    }
+                }
+            }
+
+            if (inLava) {
+                jumpLives--;
+                document.getElementById('jumpLivesDisplay').textContent = '❤️'.repeat(Math.max(0, jumpLives));
+                if (jumpLives <= 0) {
+                    jumpActive = false;
+                    cancelAnimationFrame(jumpAnimFrame);
+                    showJumpMessage('💀 GAME OVER! 💀', 'The lava got you! Try again!', true);
+                    return;
+                }
+                // Respawn at checkpoint
+                jp.x = jumpCheckpointX || 50;
+                jp.y = jumpCheckpointY || (currentJumpLevel.platforms[0].y - jp.h);
+                jp.vx = 0;
+                jp.vy = 0;
+                camX = Math.max(0, jp.x - JW / 3);
+            }
+
+            // Fireballs — spawn and update
+            fireballTimer++;
+            const spawnRate = Math.max(20, 60 - jumpLevel * 10); // faster on later levels
+            if (fireballTimer >= spawnRate) {
+                fireballTimer = 0;
+                // Spawn a fireball in the visible area
+                fireballs.push({
+                    x: camX + Math.random() * JW,
+                    y: -20,
+                    vy: 1.5 + Math.random() * 1.5 + jumpLevel * 0.3,
+                    size: 6 + Math.random() * 6,
+                });
+            }
+            // Update fireballs
+            for (let i = fireballs.length - 1; i >= 0; i--) {
+                fireballs[i].y += fireballs[i].vy;
+                // Remove if off screen
+                if (fireballs[i].y > JH + 20) {
+                    fireballs.splice(i, 1);
+                    continue;
+                }
+                // Hit player?
+                const fb = fireballs[i];
+                const dx = (jp.x + jp.w/2) - fb.x;
+                const dy = (jp.y + jp.h/2) - fb.y;
+                if (Math.abs(dx) < fb.size + 8 && Math.abs(dy) < fb.size + 8) {
+                    fireballs.splice(i, 1);
+                    jumpLives--;
+                    document.getElementById('jumpLivesDisplay').textContent = '❤️'.repeat(Math.max(0, jumpLives));
+                    if (jumpLives <= 0) {
+                        jumpActive = false;
+                        cancelAnimationFrame(jumpAnimFrame);
+                        showJumpMessage('💀 GAME OVER! 💀', 'A fireball got you! Try again!', true);
+                        return;
+                    }
+                    // Respawn at checkpoint
+                    jp.x = jumpCheckpointX || 50;
+                    jp.y = jumpCheckpointY || (currentJumpLevel.platforms[0].y - jp.h);
+                    jp.vx = 0;
+                    jp.vy = 0;
+                    camX = Math.max(0, jp.x - JW / 3);
+                    fireballs = [];
+                }
+            }
+
+            // Prevent going left of 0
+            if (jp.x < 0) jp.x = 0;
+
+            // Check if reached goal
+            if (jp.x >= currentJumpLevel.goalX) {
+                jumpActive = false;
+                cancelAnimationFrame(jumpAnimFrame);
+
+                if (currentJumpLevel.isFinal) {
+                    // Game won!
+                    showJumpMessage('☀️ YOU SAVED THE SUN! ☀️',
+                        'The Diamond Star shines bright! You collected ' + jumpDiamonds + ' diamonds! You are a LEGEND, ' + jumpCharName + '!', true);
+                } else {
+                    // Next level
+                    showJumpMessage('🎉 LEVEL ' + (jumpLevel + 1) + ' COMPLETE! 🎉',
+                        'Get ready for: ' + jumpLevels[jumpLevel + 1].name, false);
+                }
+            }
+
+            // Smooth camera follow
+            const targetCam = jp.x - JW / 3;
+            camX += (targetCam - camX) * 0.1;
+            if (camX < 0) camX = 0;
+        }
+
+        function drawJump() {
+            // Sky gradient - gets more orange/red as levels progress
+            const grad = jctx.createLinearGradient(0, 0, 0, JH);
+            if (jumpLevel === 0) {
+                grad.addColorStop(0, '#1a0a2e');
+                grad.addColorStop(1, '#3a1a0a');
+            } else if (jumpLevel === 1) {
+                grad.addColorStop(0, '#1a0a1e');
+                grad.addColorStop(1, '#5a1a0a');
+            } else if (jumpLevel === 2) {
+                grad.addColorStop(0, '#0a0a1e');
+                grad.addColorStop(1, '#6a2a0a');
+            } else {
+                grad.addColorStop(0, '#2a1a0a');
+                grad.addColorStop(1, '#8a3a0a');
+            }
+            jctx.fillStyle = grad;
+            jctx.fillRect(0, 0, JW, JH);
+
+            const lvl = currentJumpLevel;
+
+            // Lava at bottom
+            jctx.fillStyle = '#ff4400';
+            jctx.fillRect(0, JH - 30, JW, 30);
+            // Lava glow
+            jctx.fillStyle = '#ff660044';
+            jctx.fillRect(0, JH - 40, JW, 10);
+            // Animated lava bubbles
+            const t = Date.now() / 300;
+            for (let i = 0; i < 10; i++) {
+                const bx = ((i * 73 + t * 20) % (JW + 20)) - 10;
+                const by = JH - 25 + Math.sin(t + i) * 5;
+                jctx.fillStyle = '#ff8800';
+                jctx.beginPath();
+                jctx.arc(bx, by, 4 + Math.sin(t + i * 2) * 2, 0, Math.PI * 2);
+                jctx.fill();
+            }
+
+            // Fireballs
+            for (const fb of fireballs) {
+                const fx = fb.x - camX;
+                if (fx < -20 || fx > JW + 20) continue;
+                // Glow
+                jctx.fillStyle = '#ff440044';
+                jctx.beginPath();
+                jctx.arc(fx, fb.y, fb.size + 6, 0, Math.PI * 2);
+                jctx.fill();
+                // Core
+                jctx.fillStyle = '#ff6600';
+                jctx.beginPath();
+                jctx.arc(fx, fb.y, fb.size, 0, Math.PI * 2);
+                jctx.fill();
+                // Hot center
+                jctx.fillStyle = '#ffcc00';
+                jctx.beginPath();
+                jctx.arc(fx, fb.y, fb.size * 0.5, 0, Math.PI * 2);
+                jctx.fill();
+                // Tail
+                jctx.fillStyle = '#ff440088';
+                jctx.beginPath();
+                jctx.moveTo(fx - fb.size * 0.5, fb.y);
+                jctx.lineTo(fx, fb.y - fb.size * 2.5);
+                jctx.lineTo(fx + fb.size * 0.5, fb.y);
+                jctx.closePath();
+                jctx.fill();
+            }
+
+            // Platforms
+            for (const plat of lvl.platforms) {
+                const px = plat.x - camX;
+                if (px + plat.w < -50 || px > JW + 50) continue; // off screen
+                // Platform body
+                jctx.fillStyle = '#4a3a2a';
+                jctx.fillRect(px, plat.y, plat.w, JH - plat.y - 30);
+                // Platform top (grass/stone)
+                jctx.fillStyle = '#6a5a4a';
+                jctx.fillRect(px, plat.y, plat.w, 8);
+                jctx.fillStyle = '#7a6a5a';
+                jctx.fillRect(px, plat.y, plat.w, 4);
+            }
+
+            // Diamonds
+            for (const d of levelDiamonds) {
+                if (d.collected) continue;
+                const dx = d.x - camX;
+                if (dx < -20 || dx > JW + 20) continue;
+                const bob = Math.sin(Date.now() / 200 + d.x) * 4;
+                jctx.fillStyle = '#00ddff';
+                jctx.beginPath();
+                jctx.moveTo(dx, d.y - 8 + bob);
+                jctx.lineTo(dx + 8, d.y + bob);
+                jctx.lineTo(dx, d.y + 8 + bob);
+                jctx.lineTo(dx - 8, d.y + bob);
+                jctx.closePath();
+                jctx.fill();
+                // Sparkle
+                jctx.fillStyle = '#ffffff88';
+                jctx.beginPath();
+                jctx.arc(dx + 3, d.y - 4 + bob, 2, 0, Math.PI * 2);
+                jctx.fill();
+            }
+
+            // Checkpoints (flags)
+            for (const cp of levelCheckpoints) {
+                const cx = cp.x - camX;
+                if (cx < -20 || cx > JW + 20) continue;
+                // Pole
+                jctx.fillStyle = '#aaa';
+                jctx.fillRect(cx - 2, cp.y - 30, 4, 40);
+                // Flag
+                jctx.fillStyle = cp.activated ? '#6bcb77' : '#ff6b6b';
+                jctx.beginPath();
+                jctx.moveTo(cx + 2, cp.y - 30);
+                jctx.lineTo(cx + 22, cp.y - 22);
+                jctx.lineTo(cx + 2, cp.y - 14);
+                jctx.closePath();
+                jctx.fill();
+            }
+
+            // Goal (Diamond Star on final level, portal on others)
+            const gx = lvl.goalX - camX;
+            if (gx < JW + 100) {
+                if (lvl.isFinal) {
+                    // Diamond Star!
+                    const pulse = Math.sin(Date.now() / 200) * 8;
+                    jctx.fillStyle = '#ffd93d';
+                    jctx.beginPath();
+                    const starX = gx;
+                    const starY = 180;
+                    for (let i = 0; i < 5; i++) {
+                        const angle = (i * 4 * Math.PI / 5) - Math.PI / 2;
+                        const r = i === 0 ? 0 : (20 + pulse);
+                        const method = i === 0 ? 'moveTo' : 'lineTo';
+                        jctx[method](starX + Math.cos(angle) * (20 + pulse), starY + Math.sin(angle) * (20 + pulse));
+                        const innerAngle = angle + Math.PI / 5;
+                        jctx.lineTo(starX + Math.cos(innerAngle) * (10 + pulse/2), starY + Math.sin(innerAngle) * (10 + pulse/2));
+                    }
+                    jctx.closePath();
+                    jctx.fill();
+                    // Glow
+                    jctx.shadowColor = '#ffd93d';
+                    jctx.shadowBlur = 20 + pulse;
+                    jctx.fill();
+                    jctx.shadowBlur = 0;
+                    // Label
+                    jctx.fillStyle = '#ffd93d';
+                    jctx.font = 'bold 12px sans-serif';
+                    jctx.textAlign = 'center';
+                    jctx.fillText('DIAMOND STAR', starX, starY + 40);
+                } else {
+                    // Portal
+                    const pulse = Math.sin(Date.now() / 300) * 5;
+                    jctx.strokeStyle = '#4d96ff';
+                    jctx.lineWidth = 3;
+                    jctx.beginPath();
+                    jctx.arc(gx, 230, 20 + pulse, 0, Math.PI * 2);
+                    jctx.stroke();
+                    jctx.strokeStyle = '#88bbff';
+                    jctx.beginPath();
+                    jctx.arc(gx, 230, 12 + pulse/2, 0, Math.PI * 2);
+                    jctx.stroke();
+                }
+            }
+
+            // Player
+            const playerScreenX = jp.x - camX;
+            if (jumpCharImg && jumpCharImg.complete) {
+                jctx.drawImage(jumpCharImg, playerScreenX, jp.y, jp.w, jp.h);
+            } else {
+                jctx.fillStyle = '#ffd93d';
+                jctx.fillRect(playerScreenX, jp.y, jp.w, jp.h);
+            }
+        }
+
+        function showJumpMessage(title, text, isFinal) {
+            const msgDiv = document.getElementById('jumpMessage');
+            let html = '<div style="font-size:1.4em;margin-bottom:10px;">' + title + '</div>';
+            html += '<div>' + text + '</div>';
+            if (!isFinal) {
+                html += '<br><button onclick="nextJumpLevel()" style="padding:10px 25px;border:none;border-radius:10px;background:#4d96ff;color:white;font-size:1.1em;font-weight:bold;cursor:pointer;">Next Level!</button>';
+            }
+            document.getElementById('jumpMsgContent').innerHTML = html;
+            msgDiv.classList.add('visible');
+        }
+
+        function nextJumpLevel() {
+            document.getElementById('jumpMessage').classList.remove('visible');
+            jumpCheckpointX = 0;
+            jumpCheckpointY = 0;
+            loadJumpLevel(jumpLevel + 1);
+            jumpActive = true;
+            jumpGameLoop();
+        }
+
+        // Keyboard input for jump game
+        document.addEventListener('keydown', (e) => {
+            if (!jumpActive) return;
+            keysDown[e.key] = true;
+            if ((e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') && jp.onGround) {
+                jp.vy = JUMP_FORCE;
+                jp.onGround = false;
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault();
+        });
+        document.addEventListener('keyup', (e) => {
+            keysDown[e.key] = false;
+        });
+
+        // Mobile controls
+        document.getElementById('jumpBtnLeft').addEventListener('mousedown', () => { keysDown['ArrowLeft'] = true; });
+        document.getElementById('jumpBtnLeft').addEventListener('mouseup', () => { keysDown['ArrowLeft'] = false; });
+        document.getElementById('jumpBtnLeft').addEventListener('touchstart', (e) => { e.preventDefault(); keysDown['ArrowLeft'] = true; });
+        document.getElementById('jumpBtnLeft').addEventListener('touchend', () => { keysDown['ArrowLeft'] = false; });
+
+        document.getElementById('jumpBtnRight').addEventListener('mousedown', () => { keysDown['ArrowRight'] = true; });
+        document.getElementById('jumpBtnRight').addEventListener('mouseup', () => { keysDown['ArrowRight'] = false; });
+        document.getElementById('jumpBtnRight').addEventListener('touchstart', (e) => { e.preventDefault(); keysDown['ArrowRight'] = true; });
+        document.getElementById('jumpBtnRight').addEventListener('touchend', () => { keysDown['ArrowRight'] = false; });
+
+        document.getElementById('jumpBtnUp').addEventListener('mousedown', () => {
+            if (jp.onGround) { jp.vy = JUMP_FORCE; jp.onGround = false; }
+        });
+        document.getElementById('jumpBtnUp').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (jp.onGround) { jp.vy = JUMP_FORCE; jp.onGround = false; }
+        });
+
+        // Jump game back button
+        document.getElementById('jumpBackBtn').addEventListener('click', resetToStart);
+
+        // ===== CHARACTER SELECT & JUMP GAME FLOW =====
+        document.getElementById('playJumpBtn').addEventListener('click', () => {
+            document.getElementById('modeSelect').classList.remove('visible');
+            document.getElementById('charSelect').classList.add('visible');
+            document.querySelector('.title-section p').textContent = 'Choose your hero for the mission!';
+            document.getElementById('charSelect').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        function startJumpWithChar(charName, imgSrc) {
+            jumpCharName = charName;
+            jumpCharImg = new Image();
+            jumpCharImg.src = imgSrc;
+            document.getElementById('charSelect').classList.remove('visible');
+
+            // Show story intro
+            jumpDiamonds = 0;
+            jumpLives = 3;
+            jumpCheckpointX = 0;
+            jumpCheckpointY = 0;
+            document.getElementById('jumpDiamonds').textContent = '0';
+            document.getElementById('jumpLivesDisplay').textContent = '❤️❤️❤️';
+            document.getElementById('jumpMessage').classList.remove('visible');
+
+            document.getElementById('jumpSection').classList.add('visible');
+
+            // Show story before starting
+            showJumpMessage(
+                '☀️ THE SUN IS DYING! ☀️',
+                'The Earth is in danger! ' + charName + ' must jump across the lava and collect the Diamond Star to save the sun!<br><br>Use ⬅️ ➡️ to move and ⬆️ to jump!',
+                false
+            );
+            // Override the button to start level 1
+            const btn = document.querySelector('#jumpMsgContent button');
+            btn.textContent = 'START MISSION!';
+            btn.onclick = () => {
+                document.getElementById('jumpMessage').classList.remove('visible');
+                loadJumpLevel(0);
+                jumpActive = true;
+                jumpGameLoop();
+                startMusic();
+            };
+
+            document.getElementById('jumpSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('pickRon').addEventListener('click', () => {
+            startJumpWithChar('RON', 'CHARACTERS/RON.png');
+        });
+        document.getElementById('pickMary').addEventListener('click', () => {
+            startJumpWithChar('MARY', 'CHARACTERS/MARY.png');
+        });
+
+        // ===== MUSIC SYSTEM =====
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let musicPlaying = false;
+
+        function startMusic() {
+            bgMusic.volume = 0.4;
+            bgMusic.play().then(() => {
+                musicPlaying = true;
+                musicBtn.textContent = '🔊';
+                musicBtn.classList.add('visible');
+            }).catch(() => {
+                // Browser blocked autoplay — show button so user can tap to enable
+                musicBtn.classList.add('visible');
+            });
+        }
+
+        function stopMusic() {
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            musicPlaying = false;
+            musicBtn.textContent = '🔇';
+            musicBtn.classList.remove('visible');
+        }
+
+        musicBtn.addEventListener('click', () => {
+            if (musicPlaying) {
+                bgMusic.pause();
+                musicPlaying = false;
+                musicBtn.textContent = '🔇';
+            } else {
+                bgMusic.volume = 0.4;
+                bgMusic.play();
+                musicPlaying = true;
+                musicBtn.textContent = '🔊';
+            }
+        });
+    </script>
+</body>
+</html>
